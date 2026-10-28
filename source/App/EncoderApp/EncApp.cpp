@@ -1938,7 +1938,7 @@ void EncApp::createLib( const int layerIdx )
 
 void EncApp::destroyLib()
 {
-  printf( "\nLayerId %2d", m_cEncLib.getLayerId() );
+  msg( INFO, "\nLayerId %2d", m_cEncLib.getLayerId() );
 
   m_cEncLib.printSummary( m_isField );
 
