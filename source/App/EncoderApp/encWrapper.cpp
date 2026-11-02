@@ -49,13 +49,15 @@ void EncWrapper::reset(size_t seed, Learn::LearningMode mode, uint16_t iteration
 void EncWrapper::encode(void)
 {
   // Create a new EncApp, set the options correctly
-  int   argc   = 9;
+  int   argc   = 11;
   char* argv[] = {
     (char*) "./Encoder",
     (char*) "-c",
     (char*) ROOT_DIR "/cfg/encoder_intra_vtm.cfg",
     (char*) "-c",
     (char*) ROOT_DIR  "/cfg/museum_small.yuv.cfg",
+    (char*) "-i",
+    (char*) ROOT_DIR "/data/museum_small.yuv",
     (char*) "-b",
     (char*) ROOT_DIR "/museum_small_gege.bin",
     (char*) "-o",
