@@ -18,3 +18,5 @@ deploy
 /.idea/
 /cmake-build-*/
 *.DS_Store
+*.yuv
+*.bin
