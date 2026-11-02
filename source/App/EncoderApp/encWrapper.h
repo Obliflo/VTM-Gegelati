@@ -14,6 +14,8 @@ public:
 
     std::function<std::vector<double>(void)> la_act = nullptr;
     EncApp* encApp = nullptr;
+    State CU_state;
+    std::vector<Data::PointerWrapper<double>> data;
     
     EncWrapper();
     EncWrapper(const EncWrapper& other);
@@ -31,6 +33,8 @@ public:
     virtual double getScore(void) const override;
 
     virtual bool isTerminal(void) const override;
+
+    static int getAction(EncWrapper *wrapper, State state);
 
 private:
     // encode file (like the encmain.cpp) 

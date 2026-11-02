@@ -130,6 +130,7 @@ public:
   bool  getALFEnabled() { return m_cEncLib.getUseALF(); }
   int   getMaxNumALFAPS() { return m_cEncLib.getMaxNumALFAPS(); }
   int   getALFAPSIDShift() { return m_cEncLib.getALFAPSIDShift(); }
+  EncLib* getEncLib() { return &m_cEncLib;}
   void  forceMaxNumALFAPS(int n) { m_cEncLib.setMaxNumALFAPS(n); }
   void  forceALFAPSIDShift(int n) { m_cEncLib.setALFAPSIDShift(n); }
 #if GREEN_METADATA_SEI_ENABLED

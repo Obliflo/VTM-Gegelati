@@ -1,9 +1,23 @@
 #include "encWrapper.h"
 const std::vector<double> EncWrapper::actions{2, 6, 10, 14, 18, 22, 26, 30, 34, 38, 42, 46, 50, 54, 58, 62, 66, 70};
 
-EncWrapper::EncWrapper(): LearningEnvironment(actions.size()) {};
+EncWrapper::EncWrapper(): LearningEnvironment(actions.size()), data(6) {
+  data.at(0).setPointer(&this->CU_state.x);           // x
+  data.at(1).setPointer(&this->CU_state.y);           // y
+  data.at(2).setPointer(&this->CU_state.w);           // width
+  data.at(3).setPointer(&this->CU_state.h);           // height
+  data.at(4).setPointer(&this->CU_state.depth);       // Depth
+  data.at(5).setPointer(&this->CU_state.mask_ratio);  // WIP Mask ratio (ratio of foreground pixels in CU)
+}
 
-EncWrapper::EncWrapper(const EncWrapper& other): LearningEnvironment(other) {};
+EncWrapper::EncWrapper(const EncWrapper& other): LearningEnvironment(other), data(other.data) {
+  data.at(0).setPointer(&this->CU_state.x);           // x
+  data.at(1).setPointer(&this->CU_state.y);           // y
+  data.at(2).setPointer(&this->CU_state.w);           // width
+  data.at(3).setPointer(&this->CU_state.h);           // height
+  data.at(4).setPointer(&this->CU_state.depth);       // Depth
+  data.at(5).setPointer(&this->CU_state.mask_ratio);  // WIP Mask ratio (ratio of foreground pixels in CU)
+}
 
 Learn::LearningEnvironment* EncWrapper::clone() const {
     return new EncWrapper(*this);
@@ -15,10 +29,14 @@ bool EncWrapper::isCopyable() const {
 
 std::vector<std::reference_wrapper<const Data::DataHandler>> EncWrapper::getDataSources(void) {
     std::vector<std::reference_wrapper<const Data::DataHandler>> result;
-    // TODO Add data source
-    // The data given by result should point to the data of attributes of this class
-    // VTM should change these attributes when needed
-    
+
+    result.push_back(this->data.at(0));
+    result.push_back(this->data.at(1));
+    result.push_back(this->data.at(2));
+    result.push_back(this->data.at(3));
+    result.push_back(this->data.at(4));
+    result.push_back(this->data.at(5));
+
     return result;
 }
 
@@ -43,6 +61,7 @@ void EncWrapper::encode(void)
     (char*) "-o",
     (char*) ROOT_DIR "/museum_small_gege.yuv",   // TODO Change to use the correct config file
   };
+
   std::string                 SIMD;
   ProgramOptionsLite::Options opts;
   opts.addOptions()("SIMD", SIMD, std::string(""), "")("c", ProgramOptionsLite::parseConfigFile, "");
@@ -51,7 +70,6 @@ void EncWrapper::encode(void)
 
   std::fstream bitstream;
   EncLibCommon encLibCommon;
-  initROM();   // TODO move in the main (values should be ReadOnly)
 
   encApp = new EncApp(bitstream, &encLibCommon);
   encApp->create();
@@ -61,7 +79,8 @@ void EncWrapper::encode(void)
   encApp->createLib(0);
 
   // TODO Inject the method to use the Agent for QP selection
-
+  encApp->getEncLib()->getCuEncoder()->getAgentQP = std::bind(EncWrapper::getAction, this, std::placeholders::_1);
+  
   // Start the encoding
   bool eos = false;
 
@@ -93,7 +112,6 @@ void EncWrapper::encode(void)
 
   delete encApp;
   encApp = nullptr;
-  destroyROM();   // TODO move in the main (values should be ReadOnly)
 }
 
 void EncWrapper::doAction(double actionID) {
@@ -110,4 +128,15 @@ double EncWrapper::getScore(void) const {
 bool EncWrapper::isTerminal(void) const {
     // TODO : should return true when encoding is finished
     return false;
+}
+
+int EncWrapper::getAction(EncWrapper *wrapper, State state) {
+  // Set the state
+  wrapper->CU_state = state;
+
+  // Get the actions
+  std::vector<double> actions = wrapper->la_act();
+
+  // Return action
+  return wrapper->actions[actions.front()];
 }
