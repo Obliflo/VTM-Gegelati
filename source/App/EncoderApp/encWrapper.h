@@ -17,7 +17,7 @@ public:
     State CU_state;
     std::vector<Data::PointerWrapper<double>> data;
     double accumulated_reward;
-    
+
     EncWrapper();
     EncWrapper(const EncWrapper& other);
 

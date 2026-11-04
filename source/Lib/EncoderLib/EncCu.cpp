@@ -560,6 +560,7 @@ void EncCu::xCompressCU( CodingStructure*& tempCS, CodingStructure*& bestCS, Par
     int agentQP = getAgentQP(state);
     // Set the QP to agentQP
     for (auto mode : m_modeCtrl->getComprCUCtx().testModes) {
+      agentQP = Clip3(-sps.getQpBDOffset(ChannelType::LUMA), MAX_QP, mode.qp + agentQP);
       mode.qp = (mode.qp != -1) ? agentQP : -1;
     }
   }

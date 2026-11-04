@@ -1,5 +1,5 @@
 #include "encWrapper.h"
-const std::vector<double> EncWrapper::actions{2, 6, 10, 14, 18, 22, 26, 30, 34, 38, 42, 46, 50, 54, 58, 62, 66, 70};
+const std::vector<double> EncWrapper::actions{-10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
 
 EncWrapper::EncWrapper(): LearningEnvironment(actions.size()), data(6) {
   data.at(0).setPointer(&this->CU_state.x);           // x
