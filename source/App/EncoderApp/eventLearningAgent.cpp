@@ -19,10 +19,10 @@ std::shared_ptr<Learn::EvaluationResult> EventLearningAgent::evaluateJob(
     }
 
     // Init results
-    double result = 0.0;
+    // double result = 0.0;
 
     // Init utility
-    double utility = 0.0;
+    // double utility = 0.0;
 
     // Number of evaluations
     uint64_t nbEvaluation = (mode == Learn::LearningMode::TRAINING)
@@ -49,9 +49,10 @@ std::shared_ptr<Learn::EvaluationResult> EventLearningAgent::evaluateJob(
         selectionMetrics->initMetrics(root, le);
 
         uint64_t nbActions = 0;
-        static_cast<EncWrapper&>(le).la_act = std::bind(EventLearningAgent::action_command, this, tee, job, le, nbActions);
+        // Give the LE a callback to call when an action must be made
+        static_cast<EncWrapper&>(le).la_act = std::bind(&EventLearningAgent::getActions, tee, job, nbActions);
 
-        // Reset the learning Environment
+        // Reset the learning Environments
         le.reset(hash, mode, iterationNumber, generationNumber);
     
         // Extract the metrics.
@@ -73,16 +74,16 @@ std::shared_ptr<Learn::EvaluationResult> EventLearningAgent::evaluateJob(
     return evaluationResult;
 }
 
-void EventLearningAgent::action_command(
+std::vector<double> EventLearningAgent::getActions(
             TPG::TPGExecutionEngine& tee, const Learn::Job& job,
-            Learn::LearningEnvironment& le, uint64_t& nbActions) const
+            uint64_t& nbActions)
 {
     // Only consider the first root of jobs
     const TPG::TPGVertex* root = job.getRoot();
     // Get the actions
-    std::vector<double> actionsID = tee.executeFromRoot(*root, le.getInitActions()).second;
-    // Do it
-    le.doActions(actionsID);
+    std::vector<double> actionsID = tee.executeFromRoot(*root).second;
     // Count actions
     nbActions++;
+
+    return actionsID;
 }

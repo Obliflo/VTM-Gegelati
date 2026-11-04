@@ -22,9 +22,78 @@ std::vector<std::reference_wrapper<const Data::DataHandler>> EncWrapper::getData
     return result;
 }
 
-void EncWrapper::reset(size_t seed, Learn::LearningMode mode, uint16_t iterationNumber = 0, uint64_t generationNumber = 0) {
-    // TODO destroy the EncApp and set it to null, init the encApp and launch an encoding 
-    // TODO add a destructor to free the encApp at the end of everything
+void EncWrapper::reset(size_t seed, Learn::LearningMode mode, uint16_t iterationNumber, uint64_t generationNumber) {
+    // TODO : change input file based on seed/iterationNumber/generationNumber
+    
+    encode();
+}
+
+void EncWrapper::encode(void)
+{
+  // Create a new EncApp, set the options correctly
+  int   argc   = 9;
+  char* argv[] = {
+    (char*) "./Encoder",
+    (char*) "-c",
+    (char*) ROOT_DIR "/cfg/encoder_intra_vtm.cfg",
+    (char*) "-c",
+    (char*) ROOT_DIR  "/cfg/museum_small.yuv.cfg",
+    (char*) "-b",
+    (char*) ROOT_DIR "/museum_small_gege.bin",
+    (char*) "-o",
+    (char*) ROOT_DIR "/museum_small_gege.yuv",   // TODO Change to use the correct config file
+  };
+  std::string                 SIMD;
+  ProgramOptionsLite::Options opts;
+  opts.addOptions()("SIMD", SIMD, std::string(""), "")("c", ProgramOptionsLite::parseConfigFile, "");
+  ProgramOptionsLite::SilentReporter err;
+  ProgramOptionsLite::scanArgv(opts, argc, (const char**) argv, err);
+
+  std::fstream bitstream;
+  EncLibCommon encLibCommon;
+  initROM();   // TODO move in the main (values should be ReadOnly)
+
+  encApp = new EncApp(bitstream, &encLibCommon);
+  encApp->create();
+
+  encApp->parseCfg(argc, argv);
+
+  encApp->createLib(0);
+
+  // TODO Inject the method to use the Agent for QP selection
+
+  // Start the encoding
+  bool eos = false;
+
+  while (!eos)
+  {
+    // read GOP
+    bool keepLoop = true;
+    while (keepLoop)
+    {
+      keepLoop = encApp->encodePrep(eos);
+    }
+    // encode GOP
+    keepLoop = true;
+    while (keepLoop)
+    {
+      keepLoop = encApp->encode();
+    }
+  }
+  if (encApp->getNNPostFilterEnabled())
+  {
+    encApp->applyNnPostFilter();
+  }
+
+  // Destroy EncApp and set the attribute to nullptr
+  encApp->destroyLib();
+
+  // destroy application encoder class per layer
+  encApp->destroy();
+
+  delete encApp;
+  encApp = nullptr;
+  destroyROM();   // TODO move in the main (values should be ReadOnly)
 }
 
 void EncWrapper::doAction(double actionID) {

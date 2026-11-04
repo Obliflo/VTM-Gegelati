@@ -6,13 +6,14 @@
 #include <gegelati.h>
 
 #include "EncApp.h"
+#include "EncLibCommon.h"
 
 class EncWrapper : public Learn::LearningEnvironment {
 public:
 	static const std::vector<double> actions;
 
-    std::function<void()> la_act;
-    EncApp* m_encApp;
+    std::function<std::vector<double>(void)> la_act = nullptr;
+    EncApp* encApp = nullptr;
     
     EncWrapper();
     EncWrapper(const EncWrapper& other);
@@ -30,7 +31,11 @@ public:
     virtual double getScore(void) const override;
 
     virtual bool isTerminal(void) const override;
+
+private:
+    // encode file (like the encmain.cpp) 
+    void encode(void);
 };
 
 
-#endif
+#endif // ENC_WRAPPER_H

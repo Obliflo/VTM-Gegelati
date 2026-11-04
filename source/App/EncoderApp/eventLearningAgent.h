@@ -10,9 +10,9 @@ public:
             TPG::TPGExecutionEngine& tee, const Learn::Job& job,
             uint64_t generationNumber, Learn::LearningMode mode,
             Learn::LearningEnvironment& le) const override;
-    void action_command(
+    static std::vector<double> getActions(
             TPG::TPGExecutionEngine& tee, const Learn::Job& job,
-            Learn::LearningEnvironment& le, uint64_t& nbActions) const;
+            uint64_t& nbActions);
 };
 
 
