@@ -85,6 +85,7 @@ bool tryDecodePicture(Picture *pcPic, const int expectedPoc, const std::string &
 class DecLib
 {
 private:
+  XuPool m_xuPool;
   bool m_isFirstGeneralHrd;
   GeneralHrdParams        m_prevGeneralHrdParams;
 

@@ -471,7 +471,8 @@ bool tryDecodePicture(Picture *pcEncPic, const int expectedPoc, const std::strin
 //! \{
 
 DecLib::DecLib()
-  : m_isFirstGeneralHrd(true)
+  : m_xuPool()
+  , m_isFirstGeneralHrd(true)
   , m_prevGeneralHrdParams()
   , m_latestDRAPPOC(MAX_INT)
   , m_latestEDRAPPOC(MAX_INT)
@@ -1194,7 +1195,7 @@ void DecLib::xCreateUnavailablePicture(const PPS* pps, const int unavailablePoc,
 
   Picture* fillPic = xGetNewPicBuffer(sps, pps, 0, layerId);
 
-  fillPic->cs      = new CodingStructure(g_xuPool);
+  fillPic->cs      = new CodingStructure(m_xuPool);
   fillPic->cs->sps = sps;
   fillPic->cs->pps = pps;
   fillPic->cs->vps = vps;
@@ -2216,7 +2217,7 @@ void DecLib::xActivateParameterSets( const InputNALUnit nalu )
     //  Get a new picture buffer. This will also set up m_pcPic, and therefore give us a SPS and PPS pointer that we can use.
     m_pcPic = xGetNewPicBuffer(sps, pps, m_apcSlicePilot->getTLayer(), layerId);
 
-    m_pcPic->finalInit( vps, *sps, *pps, &m_picHeader, apss, lmcsAPS, scalinglistAPS );
+    m_pcPic->finalInit( vps, *sps, *pps, &m_picHeader, apss, lmcsAPS, scalinglistAPS, m_xuPool );
 #if GDR_ENABLED
     m_apcSlicePilot->setPicHeader(m_pcPic->cs->picHeader);
 #endif
@@ -3475,7 +3476,7 @@ bool DecLib::xDecodeSlice(InputNALUnit &nalu, int &iSkipFrame, int iPOCLastDispl
     CU::checkConformanceILRP(pcSlice);
   }
 
-  pcSlice->scaleRefPicList( scaledRefPic, m_pcPic->cs->picHeader, m_parameterSetManager.getAPSs(), m_picHeader.getLmcsAPS(), m_picHeader.getScalingListAPS(), true );
+  pcSlice->scaleRefPicList( scaledRefPic, m_pcPic->cs->picHeader, m_parameterSetManager.getAPSs(), m_picHeader.getLmcsAPS(), m_picHeader.getScalingListAPS(), true, m_xuPool );
 
   if (!pcSlice->isIntra())
   {

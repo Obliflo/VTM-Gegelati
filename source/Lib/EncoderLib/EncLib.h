@@ -171,6 +171,7 @@ protected:
   void xInitRPL(SPS &sps);   ///< initialize SPS from encoder options
 
 public:
+  XuPool m_xuPool;
   EncLib( EncLibCommon* encLibCommon );
   virtual ~EncLib();
 

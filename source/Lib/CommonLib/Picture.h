@@ -153,7 +153,7 @@ struct Picture : public UnitArea
 
   void extendPicBorder(const SPS* sps, const PPS* pps);
   void extendWrapBorder( const PPS *pps );
-  void finalInit( const VPS* vps, const SPS& sps, const PPS& pps, PicHeader *picHeader, APS** alfApss, APS* lmcsAps, APS* scalingListAps );
+  void finalInit( const VPS* vps, const SPS& sps, const PPS& pps, PicHeader *picHeader, APS** alfApss, APS* lmcsAps, APS* scalingListAps, XuPool& xuPool );
 
   int  getPOC()                               const { return poc; }
   int  getDecodingOrderNumber()               const { return m_decodingOrderNumber; }

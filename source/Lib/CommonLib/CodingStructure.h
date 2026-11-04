@@ -64,7 +64,7 @@ enum PictureType
   PIC_YUV_POST_REC,
   NUM_PIC_TYPES
 };
-extern XuPool g_xuPool;
+// extern XuPool g_xuPool;
 
 // ---------------------------------------------------------------------------
 // coding structure

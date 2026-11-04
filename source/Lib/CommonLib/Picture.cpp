@@ -246,7 +246,7 @@ const CPelUnitBuf Picture::getRecoBuf(bool wrap)                           const
        PelUnitBuf Picture::getPostRecBuf()                           { return m_bufs[PIC_YUV_POST_REC]; }
 const CPelUnitBuf Picture::getPostRecBuf()                     const { return m_bufs[PIC_YUV_POST_REC]; }
 
-void Picture::finalInit( const VPS* vps, const SPS& sps, const PPS& pps, PicHeader *picHeader, APS** alfApss, APS* lmcsAps, APS* scalingListAps )
+void Picture::finalInit( const VPS* vps, const SPS& sps, const PPS& pps, PicHeader *picHeader, APS** alfApss, APS* lmcsAps, APS* scalingListAps, XuPool& xuPool )
 {
   for( auto &sei : SEIs )
   {
@@ -261,7 +261,7 @@ void Picture::finalInit( const VPS* vps, const SPS& sps, const PPS& pps, PicHead
 
   if (cs == nullptr)
   {
-    cs      = new CodingStructure(g_xuPool);
+    cs      = new CodingStructure(xuPool);
     cs->create(chromaFormatIdc, Area(0, 0, width, height), true, (bool) sps.getPLTMode());
   }
 

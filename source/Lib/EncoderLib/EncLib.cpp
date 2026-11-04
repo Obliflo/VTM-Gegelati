@@ -71,6 +71,7 @@ EncLib::EncLib(EncLibCommon *encLibCommon)
   , m_doPlt(true)
   , m_vps(encLibCommon->getVPS())
   , m_layerDecPicBuffering(encLibCommon->getDecPicBuffering())
+  , m_xuPool()
 {
   m_pocLast          = -1;
   m_receivedPicCount = 0;
@@ -573,7 +574,7 @@ void EncLib::init(AUWriterIf *auWriterIf)
     picBg->create(sps0.getWrapAroundEnabledFlag(), sps0.getChromaFormatIdc(), Size(pps0.getPicWidthInLumaSamples(), pps0.getPicHeightInLumaSamples()), sps0.getMaxCUWidth(),
                   sps0.getMaxCUWidth() + 16, false, m_layerId, fullSize, getGopBasedTemporalFilterEnabled());
     picBg->getRecoBuf().fill(0);
-    picBg->finalInit( m_vps, sps0, pps0, &m_picHeader, m_apss, m_lmcsAPS, m_scalinglistAPS );
+    picBg->finalInit( m_vps, sps0, pps0, &m_picHeader, m_apss, m_lmcsAPS, m_scalinglistAPS, m_xuPool );
     picBg->allocateNewSlice();
     picBg->createSpliceIdx(pps0.pcv->sizeInCtus);
     m_cGOPEncoder.setPicBg(picBg);
@@ -688,7 +689,7 @@ bool EncLib::encodePrep(bool flush, PelStorage *pcPicYuvOrg, const InputColourSp
     const SPS *sps = m_spsMap.getPS( pps->getSPSId() );
 
     picCurr->m_bufs[PIC_ORIGINAL].copyFrom( m_cGOPEncoder.getPicBg()->getRecoBuf() );
-    picCurr->finalInit( m_vps, *sps, *pps, &m_picHeader, m_apss, m_lmcsAPS, m_scalinglistAPS );
+    picCurr->finalInit( m_vps, *sps, *pps, &m_picHeader, m_apss, m_lmcsAPS, m_scalinglistAPS, m_xuPool );
     picCurr->poc = m_pocLast - 1;
     m_pocLast -= 2;
 
@@ -924,7 +925,7 @@ bool EncLib::encodePrep(bool flush, PelStorage *pcPicYuvOrg, const InputColourSp
     // fill PIC_TRUE_ORIGINAL_INPUT
     pcPicCurr->m_bufs[PIC_TRUE_ORIGINAL_INPUT].swap( *pcPicYuvOrg );
 
-    pcPicCurr->finalInit( m_vps, *pSPS, *pPPS, &m_picHeader, m_apss, m_lmcsAPS, m_scalinglistAPS );
+    pcPicCurr->finalInit( m_vps, *pSPS, *pPPS, &m_picHeader, m_apss, m_lmcsAPS, m_scalinglistAPS, m_xuPool );
 
     pcPicCurr->poc = m_pocLast;
 
@@ -1059,7 +1060,7 @@ bool EncLib::encodePrep(bool flush, PelStorage *pcPicYuvOrg, const InputColourSp
       const PPS *pPPS = ( ppsID < 0 ) ? m_ppsMap.getFirstPS() : m_ppsMap.getPS( ppsID );
       const SPS *pSPS = m_spsMap.getPS( pPPS->getSPSId() );
 
-      pcField->finalInit( m_vps, *pSPS, *pPPS, &m_picHeader, m_apss, m_lmcsAPS, m_scalinglistAPS );
+      pcField->finalInit( m_vps, *pSPS, *pPPS, &m_picHeader, m_apss, m_lmcsAPS, m_scalinglistAPS, m_xuPool );
       pcField->poc           = m_pocLast;
       pcField->reconstructed = false;
 
