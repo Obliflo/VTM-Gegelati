@@ -58,6 +58,19 @@
 //! \ingroup EncoderLib
 //! \{
 
+
+struct State {
+  // Position
+  double x = 0;
+  double y = 0;
+  // Size
+  double w = 0;
+  double h = 0;
+  // Other
+  double depth = 0;
+  double mask_ratio = 0.0;
+};
+
 class EncLib;
 class HLSWriter;
 class EncSlice;
@@ -284,6 +297,7 @@ private:
 
   static const MergeIdxPair m_geoModeTest[GEO_MAX_NUM_CANDS];
 
+
 #if SHARP_LUMA_DELTA_QP || ENABLE_QPA_SUB_CTU
   void updateLambda(Slice* slice,
                     const double dQP,
@@ -329,7 +343,9 @@ public:
 
   EncCu();
   ~EncCu();
-
+  std::function<int(State)> getAgentQP = nullptr;
+  // int (*getAgentQP)(State) = nullptr;
+  
 protected:
 
   void xCalDebCost            ( CodingStructure &cs, Partitioner &partitioner, bool calDist = false );

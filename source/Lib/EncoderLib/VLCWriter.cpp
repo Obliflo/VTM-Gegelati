@@ -2651,7 +2651,8 @@ void HLSWriter::codeSliceHeader         ( Slice* pcSlice, PicHeader *picHeader )
     xWriteUvlc(0,"sh_slice_header_extension_length");
   }
 }
-
+#pragma GCC push_options
+#pragma GCC optimize ("0")
 void  HLSWriter::codeConstraintInfo  ( const ConstraintInfo* cinfo, const ProfileTierLevel* ptl )
 {
   xWriteFlag(cinfo->getGciPresentFlag(), "gci_present_flag");
@@ -2767,7 +2768,7 @@ void  HLSWriter::codeConstraintInfo  ( const ConstraintInfo* cinfo, const Profil
     xWriteFlag(0, "gci_alignment_zero_bit");
   }
 }
-
+#pragma GCC pop_options
 void  HLSWriter::codeProfileTierLevel    ( const ProfileTierLevel* ptl, bool profileTierPresentFlag, int maxNumSubLayersMinus1 )
 {
   if(profileTierPresentFlag)

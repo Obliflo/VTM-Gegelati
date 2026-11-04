@@ -2,10 +2,32 @@
 set( EXE_NAME EncoderApp )
 
 # get source files
-file( GLOB SRC_FILES "*.cpp" )
+file(GLOB
+  SRC_FILES 
+  Enc*.cpp
+  encmain.cpp
+)
 
 # get include files
-file( GLOB INC_FILES "*.h" )
+file(GLOB
+  INC_FILES
+  Enc*.h
+)
+
+file(GLOB
+  TRAIN_SRC_FILES
+  Enc*.cpp
+  encWrapper.cpp
+  eventLearningAgent.cpp
+  trainingmain.cpp
+)
+
+file(GLOB
+  TRAIN_INC_FILES
+  Enc*.h
+  encWrapper.h
+  eventLearningAgent.h
+)
 
 # get additional libs for gcc on Ubuntu systems
 if( CMAKE_SYSTEM_NAME STREQUAL "Linux" )
@@ -23,9 +45,20 @@ if( MSVC )
   set( CMAKE_EXE_LINKER_FLAGS  "${CMAKE_EXE_LINKER_FLAGS} /STACK:0x200000" )
 endif()
 
+find_package(GEGELATI REQUIRED)
+set(GEGELATI_INCLUDE_DIRS ${GEGELATI_INCLUDE_DIRS})
+
+if(NOT GEGELATI_FOUND)
+	MESSAGE(FATAL_ERROR "GEGELATI not found !")
+endif()
+
 # add executable
 add_executable( ${EXE_NAME} ${SRC_FILES} ${INC_FILES} ${NATVIS_FILES} )
 include_directories(${CMAKE_CURRENT_BINARY_DIR})
+
+# add executable
+add_executable( encTraining ${TRAIN_SRC_FILES} ${TRAIN_INC_FILES} ${NATVIS_FILES} )
+include_directories(${CMAKE_CURRENT_BINARY_DIR} ${GEGELATI_INCLUDE_DIRS})
 
 if( DEFINED ENABLE_TRACING )
   if( ENABLE_TRACING )
@@ -49,6 +82,8 @@ if( CMAKE_COMPILER_IS_GNUCC AND BUILD_STATIC )
 endif()
 
 target_link_libraries( ${EXE_NAME} CommonLib EncoderLib DecoderLib Utilities ${ADDITIONAL_LIBS} )
+target_link_libraries( encTraining CommonLib EncoderLib DecoderLib Utilities ${GEGELATI_LIBRARIES} ${ADDITIONAL_LIBS} )
+target_compile_definitions( encTraining PRIVATE ROOT_DIR="${CMAKE_SOURCE_DIR}")
 
 if( EXTENSION_360_VIDEO )
   target_link_libraries( ${EXE_NAME} Lib360 AppEncHelper360 )

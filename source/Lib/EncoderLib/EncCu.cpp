@@ -543,6 +543,28 @@ void EncCu::xCompressCU( CodingStructure*& tempCS, CodingStructure*& bestCS, Par
     m_modeCtrl->setQpCtu(m_pcSliceEncoder->getQpCtu());
   }
   m_modeCtrl->initCULevel( partitioner, *tempCS );
+
+  static struct State state = {
+    // Position
+    (double) tempCS->area.lx(),
+    (double) tempCS->area.ly(),
+    // Size
+    (double) tempCS->area.lwidth(),
+    (double) tempCS->area.lheight(),
+    // Other
+    (double) partitioner.currDepth,
+    0.0, // mask ratio
+  };
+
+  if (getAgentQP != nullptr) {
+    int agentQP = getAgentQP(state);
+    // Set the QP to agentQP
+    for (auto mode : m_modeCtrl->getComprCUCtx().testModes) {
+      agentQP = Clip3(-sps.getQpBDOffset(ChannelType::LUMA), MAX_QP, mode.qp + agentQP);
+      mode.qp = (mode.qp != -1) ? agentQP : -1;
+    }
+  }
+
 #if GDR_ENABLED
   if (m_pcEncCfg->getGdrEnabled())
   {

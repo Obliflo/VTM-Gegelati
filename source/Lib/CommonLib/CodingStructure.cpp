@@ -43,7 +43,7 @@
 #include "UnitTools.h"
 #include "UnitPartitioner.h"
 
-XuPool g_xuPool = XuPool();
+// XuPool g_xuPool = XuPool();
 
 // ---------------------------------------------------------------------------
 // coding structure method definitions
