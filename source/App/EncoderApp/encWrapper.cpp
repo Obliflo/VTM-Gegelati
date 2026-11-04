@@ -49,7 +49,7 @@ void EncWrapper::reset(size_t seed, Learn::LearningMode mode, uint16_t iteration
 void EncWrapper::encode(void)
 {
   // Create a new EncApp, set the options correctly
-  int   argc   = 7;
+  int   argc   = 9;
   char* argv[] = {
     (char*) "./Encoder",
     (char*) "-c",
@@ -58,6 +58,8 @@ void EncWrapper::encode(void)
     (char*) ROOT_DIR  "/cfg/museum_small.yuv.cfg",
     (char*) "-i",
     (char*) ROOT_DIR "/data/museum_small.yuv",
+    (char*) "-b",
+    (char*) "/dev/null",
   };
 
   std::string                 SIMD;
@@ -140,7 +142,7 @@ int EncWrapper::getAction(EncWrapper *wrapper, State state) {
   std::vector<double> actions = wrapper->la_act();
   double action = wrapper->actions[actions.front()]; 
   
-  wrapper->accumulated_reward += action;
+  wrapper->accumulated_reward += action / 10.0;
   
   // Return action
   return action;

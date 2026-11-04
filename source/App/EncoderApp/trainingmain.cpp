@@ -43,6 +43,8 @@ int main(int argc, char** argv) {
 	EventLearningAgent la(encWrapper, instructionSet, params);
 	la.init();
 
+	Log::LABasicLogger basicLogger(la);
+	
 	// Train for params.nbGenerations generations
 	for (uint64_t i = 0; i < params.nbGenerations; i++) {
 		la.trainOneGeneration(i);
