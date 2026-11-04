@@ -42,14 +42,14 @@ std::vector<std::reference_wrapper<const Data::DataHandler>> EncWrapper::getData
 
 void EncWrapper::reset(size_t seed, Learn::LearningMode mode, uint16_t iterationNumber, uint64_t generationNumber) {
     // TODO : change input file based on seed/iterationNumber/generationNumber
-    
+    accumulated_reward = 0.0;
     encode();
 }
 
 void EncWrapper::encode(void)
 {
   // Create a new EncApp, set the options correctly
-  int   argc   = 11;
+  int   argc   = 7;
   char* argv[] = {
     (char*) "./Encoder",
     (char*) "-c",
@@ -58,10 +58,6 @@ void EncWrapper::encode(void)
     (char*) ROOT_DIR  "/cfg/museum_small.yuv.cfg",
     (char*) "-i",
     (char*) ROOT_DIR "/data/museum_small.yuv",
-    (char*) "-b",
-    (char*) ROOT_DIR "/museum_small_gege.bin",
-    (char*) "-o",
-    (char*) ROOT_DIR "/museum_small_gege.yuv",   // TODO Change to use the correct config file
   };
 
   std::string                 SIMD;
@@ -124,7 +120,7 @@ double EncWrapper::getScore(void) const {
     // TODO compare bitrate and reward lower bitrate score += -bitrate
     // and also reward semantic fidelity (so compute semantic map and difference to original)
     // should use a parameter to see how important the two are to each other
-    return 0.0;
+    return accumulated_reward;
 }
 
 bool EncWrapper::isTerminal(void) const {
@@ -136,9 +132,16 @@ int EncWrapper::getAction(EncWrapper *wrapper, State state) {
   // Set the state
   wrapper->CU_state = state;
 
+  if (wrapper->la_act == nullptr) {
+    return 0;
+  }
+
   // Get the actions
   std::vector<double> actions = wrapper->la_act();
-
+  double action = wrapper->actions[actions.front()]; 
+  
+  wrapper->accumulated_reward += action;
+  
   // Return action
-  return wrapper->actions[actions.front()];
+  return action;
 }
