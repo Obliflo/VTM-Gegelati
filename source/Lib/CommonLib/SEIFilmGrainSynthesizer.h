@@ -85,8 +85,8 @@ static constexpr int MIN_HEIGHT                      = 128;
 static constexpr int MAX_HEIGHT                      = 4320;
 
 #define CLIP3(min, max, x)              (((x) > (max)) ? (max) :(((x) < (min))? (min):(x)))
-#define MIN(x,y)                        (((x) > (y)) ? (y) : (x))
-#define MAX(x,y)                        (((x) > (y)) ? (x) : (y))
+// #define MIN(x,y)                        (((x) > (y)) ? (y) : (x))
+// #define MAX(x,y)                        (((x) > (y)) ? (x) : (y))
 #define MSB16(x)                        ((x&0xFFFF0000)>>16)
 #define LSB16(x)                        (x&0x0000FFFF)
 #define BIT0(x)                         (x&0x1)

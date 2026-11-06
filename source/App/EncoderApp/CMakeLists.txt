@@ -45,12 +45,19 @@ if( MSVC )
   set( CMAKE_EXE_LINKER_FLAGS  "${CMAKE_EXE_LINKER_FLAGS} /STACK:0x200000" )
 endif()
 
+# Gegelati
 find_package(GEGELATI REQUIRED)
 set(GEGELATI_INCLUDE_DIRS ${GEGELATI_INCLUDE_DIRS})
 
 if(NOT GEGELATI_FOUND)
 	MESSAGE(FATAL_ERROR "GEGELATI not found !")
 endif()
+
+# OpenCV
+find_package(OpenCV 4.6 REQUIRED)
+
+message(STATUS "Found OpenCV version: ${OpenCV_VERSION}")
+message(STATUS "OpenCV include directories: ${OpenCV_INCLUDE_DIRS}")
 
 # add executable
 add_executable( ${EXE_NAME} ${SRC_FILES} ${INC_FILES} ${NATVIS_FILES} )
@@ -82,7 +89,7 @@ if( CMAKE_COMPILER_IS_GNUCC AND BUILD_STATIC )
 endif()
 
 target_link_libraries( ${EXE_NAME} CommonLib EncoderLib DecoderLib Utilities ${ADDITIONAL_LIBS} )
-target_link_libraries( encTraining CommonLib EncoderLib DecoderLib Utilities ${GEGELATI_LIBRARIES} ${ADDITIONAL_LIBS} )
+target_link_libraries( encTraining CommonLib EncoderLib DecoderLib Utilities ${GEGELATI_LIBRARIES} ${OpenCV_LIBS} ${ADDITIONAL_LIBS} )
 target_compile_definitions( encTraining PRIVATE ROOT_DIR="${CMAKE_SOURCE_DIR}")
 
 if( EXTENSION_360_VIDEO )
