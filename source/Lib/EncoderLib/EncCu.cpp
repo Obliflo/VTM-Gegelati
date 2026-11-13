@@ -544,7 +544,7 @@ void EncCu::xCompressCU( CodingStructure*& tempCS, CodingStructure*& bestCS, Par
   }
   m_modeCtrl->initCULevel( partitioner, *tempCS );
 
-  static struct State state = {
+  struct State state = {
     // Position
     (double) tempCS->area.lx(),
     (double) tempCS->area.ly(),
@@ -559,9 +559,9 @@ void EncCu::xCompressCU( CodingStructure*& tempCS, CodingStructure*& bestCS, Par
   if (getAgentQP != nullptr) {
     int agentQP = getAgentQP(state);
     // Set the QP to agentQP
-    for (auto mode : m_modeCtrl->getComprCUCtx().testModes) {
-      agentQP = Clip3(-sps.getQpBDOffset(ChannelType::LUMA), MAX_QP, mode.qp + agentQP);
-      mode.qp = (mode.qp != -1) ? agentQP : -1;
+    for (int i = 0; i < m_modeCtrl->getComprCUCtxVar().testModes.size(); i++) {
+      // agentQP = Clip3(1, MAX_QP, m_modeCtrl->getComprCUCtxVar().testModes[i].qp + agentQP);
+      m_modeCtrl->getComprCUCtxVar().testModes[i].qp = (m_modeCtrl->getComprCUCtxVar().testModes[i].qp > 0) ? agentQP : -1;
     }
   }
 

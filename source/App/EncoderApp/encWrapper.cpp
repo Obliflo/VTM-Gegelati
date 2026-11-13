@@ -1,5 +1,9 @@
 #include "encWrapper.h"
-const std::vector<double> EncWrapper::actions{-10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+// const std::vector<double> EncWrapper::actions{-10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+const std::vector<double> EncWrapper::actions{
+  22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38,
+  39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55,
+};
 
 EncWrapper::EncWrapper(): LearningEnvironment(actions.size()), data(6) {
   data.at(0).setPointer(&this->CU_state.x);           // x
@@ -137,12 +141,10 @@ int EncWrapper::getAction(EncWrapper *wrapper, State state) {
   if (wrapper->la_act == nullptr) {
     return 0;
   }
-
+  
   // Get the actions
   std::vector<double> actions = wrapper->la_act();
   double action = wrapper->actions[actions.front()]; 
-  
-  wrapper->accumulated_reward += action / 10.0;
   
   // Return action
   return action;

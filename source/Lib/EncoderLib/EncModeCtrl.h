@@ -342,6 +342,7 @@ public:
 
   void         setNoSplitIntraCost  (double cost) { m_noSplitIntraRdCost = cost; }
   const ComprCUCtx& getComprCUCtx   () { CHECK( m_ComprCUCtxList.empty(), "Accessing empty list!"); return m_ComprCUCtxList.back(); }
+  ComprCUCtx& getComprCUCtxVar   () { CHECK( m_ComprCUCtxList.empty(), "Accessing empty list!"); return m_ComprCUCtxList.back(); }
 
 #if SHARP_LUMA_DELTA_QP
   void                  initLumaDeltaQpLUT();
