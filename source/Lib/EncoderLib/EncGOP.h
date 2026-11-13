@@ -246,6 +246,7 @@ private:
 #endif
 
 public:
+  std::function<void(Picture*)> recon_callback = nullptr;
 #if JVET_AJ0151_DSC_SEI
   EncGOP(DscSubstreamManager* dscSubstreamManager);
 #else

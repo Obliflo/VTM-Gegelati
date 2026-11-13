@@ -4886,6 +4886,11 @@ void EncGOP::compressGOP(int pocLast, int numPicRcvd, PicList &rcListPic, std::l
       gopId = effFieldIRAPMap.restoreGOPid(gopId);
     }
 
+    if (recon_callback) {
+      // Callback for reward calculations
+      recon_callback(pcPic);
+    }
+
     pcPic->destroyTempBuffers();
     pcPic->cs->destroyTemporaryCsData();
   }   // gopId-loop
