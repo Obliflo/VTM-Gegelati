@@ -4,11 +4,16 @@
 
 #include <functional>
 #include <gegelati.h>
+#include <opencv2/core.hpp>
+#include <opencv2/highgui.hpp>
+#include <opencv2/imgproc.hpp>
 
 #include "EncApp.h"
 #include "EncLibCommon.h"
 
 class EncWrapper : public Learn::LearningEnvironment {
+private:
+    double lambda;
 public:
 	static const std::vector<double> actions;
 
@@ -18,7 +23,7 @@ public:
     std::vector<Data::PointerWrapper<double>> data;
     double accumulated_reward;
 
-    EncWrapper();
+    EncWrapper(double _lambda);
     EncWrapper(const EncWrapper& other);
 
     Learn::LearningEnvironment* clone() const override;
@@ -36,6 +41,8 @@ public:
     virtual bool isTerminal(void) const override;
 
     static int getAction(EncWrapper *wrapper, State state);
+
+    static void reconCallback(EncWrapper *wrapper, Picture* pic);
 
 private:
     // encode file (like the encmain.cpp) 

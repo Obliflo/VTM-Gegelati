@@ -5,7 +5,7 @@ const std::vector<double> EncWrapper::actions{
   39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55,
 };
 
-EncWrapper::EncWrapper(): LearningEnvironment(actions.size()), data(6) {
+EncWrapper::EncWrapper(double lambda): LearningEnvironment(actions.size()), lambda(lambda), data(6) {
   data.at(0).setPointer(&this->CU_state.x);           // x
   data.at(1).setPointer(&this->CU_state.y);           // y
   data.at(2).setPointer(&this->CU_state.w);           // width
@@ -14,7 +14,7 @@ EncWrapper::EncWrapper(): LearningEnvironment(actions.size()), data(6) {
   data.at(5).setPointer(&this->CU_state.mask_ratio);  // WIP Mask ratio (ratio of foreground pixels in CU)
 }
 
-EncWrapper::EncWrapper(const EncWrapper& other): LearningEnvironment(other), data(other.data) {
+EncWrapper::EncWrapper(const EncWrapper& other): LearningEnvironment(other), lambda(other.lambda), data(other.data) {
   data.at(0).setPointer(&this->CU_state.x);           // x
   data.at(1).setPointer(&this->CU_state.y);           // y
   data.at(2).setPointer(&this->CU_state.w);           // width
@@ -84,7 +84,8 @@ void EncWrapper::encode(void)
 
   // TODO Inject the method to use the Agent for QP selection
   encApp->getEncLib()->getCuEncoder()->getAgentQP = std::bind(EncWrapper::getAction, this, std::placeholders::_1);
-  
+  encApp->getEncLib()->getGOPEncoder()->recon_callback = std::bind(EncWrapper::reconCallback, this, std::placeholders::_1);
+
   // Start the encoding
   bool eos = false;
 
@@ -148,4 +149,66 @@ int EncWrapper::getAction(EncWrapper *wrapper, State state) {
   
   // Return action
   return action;
+}
+
+
+void EncWrapper::reconCallback(EncWrapper *wrapper, Picture* pic) {
+
+  // Get the distortion and bits used by the encoder
+  uint64_t dist = pic->cs->dist;
+  uint64_t fracBits = pic->cs->fracBits;
+#if USE_SEGMENTATION
+  // Get the reconstructed image
+  PelUnitBuf picYuvRec = pic->getRecoBuf();
+  PelBuf picY = picYuvRec.get(COMPONENT_Y);
+  PelBuf picCr = picYuvRec.get(COMPONENT_Cr);
+  PelBuf picCb = picYuvRec.get(COMPONENT_Cb);
+
+  int height = picY.height;
+  int width = picY.width;
+  int stride = picY.stride;
+
+  cv::Mat matY(
+    height,
+    width,
+    CV_16UC1,
+    picY.buf,
+    stride * sizeof(Pel)
+  );
+  
+  cv::Mat matCr(
+    height,
+    width,
+    CV_16UC1,
+    picCr.buf,
+    stride * sizeof(Pel)
+  );
+  
+  cv::Mat matCb(
+    height,
+    width,
+    CV_16UC1,
+    picCb.buf,
+    stride * sizeof(Pel)
+  );
+  
+  cv::Mat matY8, matCb8, matCr8;
+  matY.convertTo(matY8, CV_8U, 255.0 / 4091.0);
+  matCr.convertTo(matCr8, CV_8U, 255.0 / 4091.0);
+  matCb.convertTo(matCb8, CV_8U, 255.0 / 4091.0);
+
+  cv::Mat channels[3] = {matY8, matCr8, matCb8};
+  cv::Mat matRecon;
+  cv::merge(channels, 3, matRecon);
+  cv::cvtColor(matRecon, matRecon, cv::COLOR_YCrCb2BGR);
+
+  // TODO : Segmentation & diff between original
+  // Model should be initialized before hand
+
+  // Update reward
+  wrapper->accumulated_reward += 0.0;
+#else
+  // Update reward
+  wrapper->accumulated_reward += -(wrapper->lambda * dist + fracBits);
+#endif
 }
