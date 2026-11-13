@@ -40,15 +40,32 @@ int main(int argc, char** argv) {
 
 	EncWrapper encWrapper;
 
-	EventLearningAgent la(encWrapper, instructionSet, params);
+	EventLearningAgent la(encWrapper, instructionSet, params, TPG::TPGInstrumentedFactory());
 	la.init();
+
+	File::TPGGraphDotExporter dotExporter(ROOT_DIR "/dat/tpg_0000.dot", *la.getTPGGraph());
 
 	Log::LABasicLogger basicLogger(la);
 	
 	// Train for params.nbGenerations generations
-	for (uint64_t i = 0; i < params.nbGenerations; i++) {
+	for (int i = 0; i < params.nbGenerations; i++) {
 		la.trainOneGeneration(i);
+
+		char buff[100];
+		sprintf(buff, ROOT_DIR "/dat/tpg_%04d.dot", i);
+		dotExporter.setNewFilePath(buff);
+		dotExporter.print();
 	}
+
+	// Clean unused vertices and teams
+	std::shared_ptr<TPG::TPGGraph> tpg = la.getTPGGraph();
+	TPG::TPGInstrumentedFactory().clearUnusedTPGGraphElements(*tpg);
+	
+	la.getSelector()->keepBestPolicy();
+	
+	tpg->clearProgramIntrons();
+	dotExporter.setNewFilePath(ROOT_DIR "/dat/best_tpg.dot");
+	dotExporter.print();
 	
 	for (unsigned int i = 0; i < instructionSet.getNbInstructions(); i++) {
 		delete (&instructionSet.getInstruction(i));

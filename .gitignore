@@ -20,3 +20,4 @@ deploy
 *.DS_Store
 *.yuv
 *.bin
+/dat
