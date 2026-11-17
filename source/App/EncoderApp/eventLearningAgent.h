@@ -13,7 +13,7 @@ public:
   std::shared_ptr<Learn::EvaluationResult> evaluateJob(TPG::TPGExecutionEngine& tee, const Learn::Job& job,
                                                        uint64_t generationNumber, Learn::LearningMode mode,
                                                        Learn::LearningEnvironment& le) const override;
-  static std::vector<double> getActions(TPG::TPGExecutionEngine& tee, const Learn::Job& job, uint64_t& nbActions);
+  static std::vector<double> getActions(TPG::TPGExecutionEngine* tee, const Learn::Job& job, uint64_t* nbActions);
 };
 
 #endif
