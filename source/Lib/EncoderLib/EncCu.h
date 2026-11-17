@@ -68,7 +68,17 @@ struct State {
   double h = 0;
   // Other
   double depth = 0;
+  // Statistic
+  double average = 0;
+  double variance = 0;
+  double near_average = 0;
+  double near_variance = 0;
+  double image_average = 0;
+  double image_variance = 0;
+  // VTM
   double mask_ratio = 0.0;
+  double near_mask_ratio = 0.0;
+  double image_mask_ratio = 0.0;
 };
 
 class EncLib;

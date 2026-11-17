@@ -543,20 +543,43 @@ void EncCu::xCompressCU( CodingStructure*& tempCS, CodingStructure*& bestCS, Par
     m_modeCtrl->setQpCtu(m_pcSliceEncoder->getQpCtu());
   }
   m_modeCtrl->initCULevel( partitioner, *tempCS );
-
-  struct State state = {
-    // Position
-    (double) tempCS->area.lx(),
-    (double) tempCS->area.ly(),
-    // Size
-    (double) tempCS->area.lwidth(),
-    (double) tempCS->area.lheight(),
-    // Other
-    (double) partitioner.currDepth,
-    0.0, // mask ratio
-  };
-
+  
   if (getAgentQP != nullptr) {
+    CPelBuf buf_Y = tempCS->picture->getOrigBuf(currCsArea.Y());
+    int64_t sum = 0;
+    int64_t sum_sq = 0;
+    for (int x = 0; x < buf_Y.width; x++){
+      for (int y = 0; y < buf_Y.height; y++){
+        Pel value = buf_Y.at(Position(x,y)); 
+        sum += value;
+        sum_sq += value * value;
+      }
+    }
+    double average = sum / buf_Y.area();
+    double variance = sum_sq / buf_Y.area() - average * average;
+
+    struct State state = {
+      // Position
+      (double) tempCS->area.lx(),
+      (double) tempCS->area.ly(),
+      // Size
+      (double) tempCS->area.lwidth(),
+      (double) tempCS->area.lheight(),
+      // Other
+      (double) partitioner.currDepth,
+      // Statistic
+      average, // avg
+      variance, // var
+      0.0, // n_avg
+      0.0, // n_var
+      0.0, // tot_avg
+      0.0, // tot_var
+      // VTM
+      0.0, // mask_ratio
+      0.0, // n_mask_ratio
+      0.0, // tot_mask_ratio
+    };
+
     int agentQP = getAgentQP(state);
     // Set the QP to agentQP
     for (int i = 0; i < m_modeCtrl->getComprCUCtxVar().testModes.size(); i++) {

@@ -5,22 +5,20 @@ const std::vector<double> EncWrapper::actions{
   39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55,
 };
 
-EncWrapper::EncWrapper(double lambda): LearningEnvironment(actions.size()), lambda(lambda), data(6) {
-  data.at(0).setPointer(&this->CU_state.x);           // x
-  data.at(1).setPointer(&this->CU_state.y);           // y
-  data.at(2).setPointer(&this->CU_state.w);           // width
-  data.at(3).setPointer(&this->CU_state.h);           // height
+EncWrapper::EncWrapper(double lambda): LearningEnvironment(actions.size()), lambda(lambda), data(5) {
+  data.at(0).setPointer(&this->CU_state.w);           // width
+  data.at(1).setPointer(&this->CU_state.h);           // height
+  data.at(2).setPointer(&this->CU_state.average);     // average
+  data.at(3).setPointer(&this->CU_state.variance);    // variance
   data.at(4).setPointer(&this->CU_state.depth);       // Depth
-  data.at(5).setPointer(&this->CU_state.mask_ratio);  // WIP Mask ratio (ratio of foreground pixels in CU)
 }
 
 EncWrapper::EncWrapper(const EncWrapper& other): LearningEnvironment(other), lambda(other.lambda), data(other.data) {
-  data.at(0).setPointer(&this->CU_state.x);           // x
-  data.at(1).setPointer(&this->CU_state.y);           // y
-  data.at(2).setPointer(&this->CU_state.w);           // width
-  data.at(3).setPointer(&this->CU_state.h);           // height
+  data.at(0).setPointer(&this->CU_state.w);           // width
+  data.at(1).setPointer(&this->CU_state.h);           // height
+  data.at(2).setPointer(&this->CU_state.average);     // average
+  data.at(3).setPointer(&this->CU_state.variance);    // variance
   data.at(4).setPointer(&this->CU_state.depth);       // Depth
-  data.at(5).setPointer(&this->CU_state.mask_ratio);  // WIP Mask ratio (ratio of foreground pixels in CU)
 }
 
 Learn::LearningEnvironment* EncWrapper::clone() const {
@@ -39,8 +37,7 @@ std::vector<std::reference_wrapper<const Data::DataHandler>> EncWrapper::getData
     result.push_back(this->data.at(2));
     result.push_back(this->data.at(3));
     result.push_back(this->data.at(4));
-    result.push_back(this->data.at(5));
-
+    
     return result;
 }
 
