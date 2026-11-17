@@ -23,6 +23,14 @@ file(GLOB
 )
 
 file(GLOB
+  INFERENCE_SRC_FILES
+  Enc*.cpp
+  encWrapper.cpp
+  eventLearningAgent.cpp
+  inferencemain.cpp
+)
+
+file(GLOB
   TRAIN_INC_FILES
   Enc*.h
   encWrapper.h
@@ -67,6 +75,10 @@ include_directories(${CMAKE_CURRENT_BINARY_DIR})
 add_executable( encTraining ${TRAIN_SRC_FILES} ${TRAIN_INC_FILES} ${NATVIS_FILES} )
 include_directories(${CMAKE_CURRENT_BINARY_DIR} ${GEGELATI_INCLUDE_DIRS})
 
+# add executable
+add_executable( encInference ${INFERENCE_SRC_FILES} ${TRAIN_INC_FILES} ${NATVIS_FILES} )
+include_directories(${CMAKE_CURRENT_BINARY_DIR} ${GEGELATI_INCLUDE_DIRS})
+
 if( DEFINED ENABLE_TRACING )
   if( ENABLE_TRACING )
     target_compile_definitions( ${EXE_NAME} PUBLIC ENABLE_TRACING=1 )
@@ -91,6 +103,9 @@ endif()
 target_link_libraries( ${EXE_NAME} CommonLib EncoderLib DecoderLib Utilities ${ADDITIONAL_LIBS} )
 target_link_libraries( encTraining CommonLib EncoderLib DecoderLib Utilities ${GEGELATI_LIBRARIES} ${OpenCV_LIBS} ${ADDITIONAL_LIBS} )
 target_compile_definitions( encTraining PRIVATE ROOT_DIR="${CMAKE_SOURCE_DIR}")
+
+target_link_libraries( encInference CommonLib EncoderLib DecoderLib Utilities ${GEGELATI_LIBRARIES} ${OpenCV_LIBS} ${ADDITIONAL_LIBS} )
+target_compile_definitions( encInference PRIVATE ROOT_DIR="${CMAKE_SOURCE_DIR}")
 
 if( EXTENSION_360_VIDEO )
   target_link_libraries( ${EXE_NAME} Lib360 AppEncHelper360 )

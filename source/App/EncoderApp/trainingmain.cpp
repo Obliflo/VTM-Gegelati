@@ -59,7 +59,7 @@ int main(int argc, char** argv) {
 
 	// Clean unused vertices and teams
 	std::shared_ptr<TPG::TPGGraph> tpg = la.getTPGGraph();
-	TPG::TPGInstrumentedFactory().clearUnusedTPGGraphElements(*tpg);
+	// TPG::TPGInstrumentedFactory().clearUnusedTPGGraphElements(*tpg);
 	
 	la.getSelector()->keepBestPolicy();
 	
