@@ -1,24 +1,60 @@
 #include "encWrapper.h"
 // const std::vector<double> EncWrapper::actions{-10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
 const std::vector<double> EncWrapper::actions{
-  22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38,
-  39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55,
+  22, 
+  // 23, 
+  // 24, 
+  // 25, 
+  // 26, 
+  27, 
+  // 28, 
+  // 29, 
+  30, 
+  // 31, 
+  // 32, 
+  33, 
+  // 34, 
+  // 35, 
+  36, 
+  // 37, 
+  // 38,
+  39, 
+  // 40, 
+  // 41, 
+  42, 
+  // 43, 
+  // 44, 
+  45, 
+  // 46, 
+  // 47, 
+  // 48, 
+  // 49, 
+  50, 
+  // 51, 
+  // 52, 
+  // 53, 
+  // 54, 
+  55,
 };
 
-EncWrapper::EncWrapper(double lambda): LearningEnvironment(actions.size()), lambda(lambda), data(5) {
-  data.at(0).setPointer(&this->CU_state.w);           // width
-  data.at(1).setPointer(&this->CU_state.h);           // height
-  data.at(2).setPointer(&this->CU_state.average);     // average
-  data.at(3).setPointer(&this->CU_state.variance);    // variance
-  data.at(4).setPointer(&this->CU_state.depth);       // Depth
+EncWrapper::EncWrapper(double lambda): LearningEnvironment(actions.size()), lambda(lambda), data(7) {
+  data.at(0).setPointer(&this->CU_state.w);             // width
+  data.at(1).setPointer(&this->CU_state.h);             // height
+  data.at(2).setPointer(&this->CU_state.depth);         // Depth
+  data.at(3).setPointer(&this->CU_state.average);       // average
+  data.at(4).setPointer(&this->CU_state.variance);      // variance
+  data.at(5).setPointer(&this->CU_state.near_average);  // n_average
+  data.at(6).setPointer(&this->CU_state.near_variance); // n_variance
 }
 
 EncWrapper::EncWrapper(const EncWrapper& other): LearningEnvironment(other), lambda(other.lambda), data(other.data) {
-  data.at(0).setPointer(&this->CU_state.w);           // width
-  data.at(1).setPointer(&this->CU_state.h);           // height
-  data.at(2).setPointer(&this->CU_state.average);     // average
-  data.at(3).setPointer(&this->CU_state.variance);    // variance
-  data.at(4).setPointer(&this->CU_state.depth);       // Depth
+  data.at(0).setPointer(&this->CU_state.w);             // width
+  data.at(1).setPointer(&this->CU_state.h);             // height
+  data.at(2).setPointer(&this->CU_state.depth);         // Depth
+  data.at(3).setPointer(&this->CU_state.average);       // average
+  data.at(4).setPointer(&this->CU_state.variance);      // variance
+  data.at(5).setPointer(&this->CU_state.near_average);  // n_average
+  data.at(6).setPointer(&this->CU_state.near_variance); // n_variance
 }
 
 Learn::LearningEnvironment* EncWrapper::clone() const {
@@ -37,7 +73,7 @@ std::vector<std::reference_wrapper<const Data::DataHandler>> EncWrapper::getData
     result.push_back(this->data.at(2));
     result.push_back(this->data.at(3));
     result.push_back(this->data.at(4));
-    
+
     return result;
 }
 

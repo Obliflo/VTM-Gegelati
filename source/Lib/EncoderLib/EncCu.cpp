@@ -545,39 +545,61 @@ void EncCu::xCompressCU( CodingStructure*& tempCS, CodingStructure*& bestCS, Par
   m_modeCtrl->initCULevel( partitioner, *tempCS );
   
   if (getAgentQP != nullptr) {
-    CPelBuf buf_Y = tempCS->picture->getOrigBuf(currCsArea.Y());
+    CPelUnitBuf bufs = tempCS->picture->getOrigBuf();
+    CPelBuf buf_Y = bufs.Y();
+
+    uint32_t uiRPelX = (uiLPelX + tempCS->area.lwidth() < buf_Y.width) ? uiLPelX + tempCS->area.lwidth() : buf_Y.width;
+    uint32_t uiBPelY = (uiTPelY + tempCS->area.lheight() < buf_Y.height) ? uiTPelY + tempCS->area.lheight() : buf_Y.height;
+    double area = (uiRPelX - uiLPelX) * (uiBPelY - uiTPelY);
     int64_t sum = 0;
     int64_t sum_sq = 0;
-    for (int x = 0; x < buf_Y.width; x++){
-      for (int y = 0; y < buf_Y.height; y++){
-        Pel value = buf_Y.at(Position(x,y)); 
+    for (int x = uiLPelX; x < uiRPelX; x++){
+      for (int y = uiTPelY; y < uiBPelY; y++){
+        Pel value = buf_Y.at(x, y); 
         sum += value;
         sum_sq += value * value;
       }
     }
-    double average = sum / buf_Y.area();
-    double variance = sum_sq / buf_Y.area() - average * average;
+    double average = double(sum) / area;
+    double variance = (double(sum_sq) / area) - average * average;
+
+    // Get the nearby (64 border) average and variance
+    uint32_t n_uiLPelX = (uiLPelX > 64) ? uiLPelX - 64 : 0;
+    uint32_t n_uiTPelY = (uiTPelY > 64) ? uiTPelY - 64 : 0;
+    uint32_t n_uiRPelX = (uiRPelX + 64 < buf_Y.width) ? uiRPelX + 64 : buf_Y.width;
+    uint32_t n_uiBPelY = (uiBPelY + 64 < buf_Y.height) ? uiBPelY + 64 : buf_Y.height;
+    area = (n_uiRPelX - n_uiLPelX) * (n_uiBPelY - n_uiTPelY);
+
+    sum = 0;
+    sum_sq = 0;
+    for (int x = n_uiLPelX; x < n_uiRPelX; x++){
+      for (int y = n_uiTPelY; y < n_uiBPelY; y++){
+        Pel value = buf_Y.at(x, y); 
+        sum += value;
+        sum_sq += value * value;
+      }
+    }
+
+    double n_average = double(sum) / buf_Y.area();
+    double n_variance = (double(sum_sq) / buf_Y.area()) - n_average * n_average;
 
     struct State state = {
       // Position
-      (double) tempCS->area.lx(),
-      (double) tempCS->area.ly(),
+      (double) bestCS->area.lx(),
+      (double) bestCS->area.ly(),
       // Size
-      (double) tempCS->area.lwidth(),
-      (double) tempCS->area.lheight(),
+      (double) bestCS->area.lwidth(),
+      (double) bestCS->area.lheight(),
       // Other
       (double) partitioner.currDepth,
       // Statistic
       average, // avg
       variance, // var
-      0.0, // n_avg
-      0.0, // n_var
-      0.0, // tot_avg
-      0.0, // tot_var
+      n_average, // n_avg
+      n_variance, // n_var
       // VTM
       0.0, // mask_ratio
       0.0, // n_mask_ratio
-      0.0, // tot_mask_ratio
     };
 
     int agentQP = getAgentQP(state);

@@ -38,7 +38,7 @@ int main(int argc, char** argv) {
 	// Setup the Learning Environment (LE)
     initROM();
 
-	EncWrapper encWrapper(4.00);
+	EncWrapper encWrapper(0.01);
 
 	EventLearningAgent la(encWrapper, instructionSet, params, TPG::TPGInstrumentedFactory());
 	la.init();
