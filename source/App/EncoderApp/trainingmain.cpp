@@ -4,7 +4,7 @@
 #include <gegelati.h>
 
 #include "encWrapper.h"
-#include "eventLearningAgent.h"
+#include "eventReinforcementProblem.h"
 
 int main(int argc, char** argv) {
 
@@ -19,54 +19,50 @@ int main(int argc, char** argv) {
 	auto exp = [](double a) -> double { return std::exp(a); };
 	auto sinus = [](double a) -> double { return std::sin(a); };
 
-	instructionSet.add(*(new Instructions::LambdaInstruction<double, double>(minus, "$0 = $1 - $2;")));
-	instructionSet.add(*(new Instructions::LambdaInstruction<double, double>(add, "$0 = $1 + $2;")));
-	instructionSet.add(*(new Instructions::LambdaInstruction<double, double>(mult, "$0 = $1 * $2;")));
-	instructionSet.add(*(new Instructions::LambdaInstruction<double, double>(div, "$0 = $1 / $2;")));
-	instructionSet.add(*(new Instructions::LambdaInstruction<double, double>(max, "$0 = (($1) < ($2)) ? ($2) : ($1);")));
-	instructionSet.add(*(new Instructions::LambdaInstruction<double>(exp, "$0 = exp($1);")));
-	instructionSet.add(*(new Instructions::LambdaInstruction<double>(ln, "$0 = log($1);")));
-	instructionSet.add(*(new Instructions::LambdaInstruction<double>(sinus, "$0 = sin($1);")));
-
-
-	// Set the parameters for the learning process.
-	// Controls mutations probability, program lengths, and graph size among 
-	// other things. Loads them from the file params.json
-	Learn::LearningParameters params;
-	File::ParametersParser::loadParametersFromJson(ROOT_DIR "/params.json", params);
+	instructionSet.add(*(new Instructions::LambdaInstruction<double, double, double>(minus, "$0 = $1 - $2;")));
+	instructionSet.add(*(new Instructions::LambdaInstruction<double, double, double>(add, "$0 = $1 + $2;")));
+	instructionSet.add(*(new Instructions::LambdaInstruction<double, double, double>(mult, "$0 = $1 * $2;")));
+	instructionSet.add(*(new Instructions::LambdaInstruction<double, double, double>(div, "$0 = $1 / $2;")));
+	instructionSet.add(*(new Instructions::LambdaInstruction<double, double, double>(max, "$0 = (($1) < ($2)) ? ($2) : ($1);")));
+	instructionSet.add(*(new Instructions::LambdaInstruction<double, double>(exp, "$0 = exp($1);")));
+	instructionSet.add(*(new Instructions::LambdaInstruction<double, double>(ln, "$0 = log($1);")));
+	instructionSet.add(*(new Instructions::LambdaInstruction<double, double>(sinus, "$0 = sin($1);")));
 
 	// Setup the Learning Environment (LE)
     initROM();
 
-	EncWrapper encWrapper(0.01);
+	// Setup environment and problem 
+	std::shared_ptr<EncWrapper> encWrapper = std::make_shared<EncWrapper>(0.01);
+	std::shared_ptr<EventReinforcementProblem> problem = std::make_shared<EventReinforcementProblem>(encWrapper, 0, "EncodingProblem");
 
-	EventLearningAgent la(encWrapper, instructionSet, params, TPG::TPGInstrumentedFactory());
-	la.init();
+	// Configure representation
+	auto lgpRep = std::make_shared<Representations::LGP>(problem->getInputDimensions(), Data::DataType::type<double>({8}), instructionSet, Data::DataType::type<double>({1}), 1, 20, "MyLGP");
+	auto representation = std::make_shared<Representations::TPG>(problem->getInputDimensions(), encWrapper->actions.size(), 2, 10, "MyTPG");
 
-	File::TPGGraphDotExporter dotExporter(ROOT_DIR "/dat/tpg_0000.dot", *la.getTPGGraph());
+	Evolution::OriginTPGEvolutionConfig config;
+	config.memberRepresentation = lgpRep;
+	config.teamDestinationProbability = 0.99;
 
-	Log::LABasicLogger basicLogger(la);
-	
-	// Train for params.nbGenerations generations
-	for (int i = 0; i < params.nbGenerations; i++) {
-		la.trainOneGeneration(i);
+	config.representation = representation;
+	config.problem = problem;
+	config.nbTrainingIterations = 1;
+	config.nbValidationIterations = 0;
+	config.sizePopulation = 20;
+	config.nbOffspring = 20;
+	config.nbThreads = 8;
 
-		char buff[100];
-		sprintf(buff, ROOT_DIR "/dat/tpg_%04d.dot", i);
-		dotExporter.setNewFilePath(buff);
-		dotExporter.print();
-	}
+	// Configure modules
+	std::shared_ptr<Evolution::Module> module = config.buildModule();
+	module->addSubModule(std::make_shared<Evolution::ExportStep>(config.names.population, ROOT_DIR "/dat/", true, config.names.trainingFitness, "myExport"));
 
-	// Clean unused vertices and teams
-	std::shared_ptr<TPG::TPGGraph> tpg = la.getTPGGraph();
-	TPG::TPGInstrumentedFactory().clearUnusedTPGGraphElements(*tpg);
-	
-	la.getSelector()->keepBestPolicy();
-	
-	tpg->clearProgramIntrons();
-	dotExporter.setNewFilePath(ROOT_DIR "/dat/best_tpg.dot");
-	dotExporter.print();
-	
+	// Summary of module
+	std::cout << module->summary(1) << std::endl;
+
+	// Initialization and evolution
+	Evolution::EvolutionData& data = module->evolve(10, 2);
+
+	std::cout << data.summary() << std::endl;
+
 	for (unsigned int i = 0; i < instructionSet.getNbInstructions(); i++) {
 		delete (&instructionSet.getInstruction(i));
 	}

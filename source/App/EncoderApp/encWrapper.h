@@ -11,32 +11,29 @@
 #include "EncApp.h"
 #include "EncLibCommon.h"
 
-class EncWrapper : public Learn::LearningEnvironment {
+class EncWrapper : public Evaluation::ReinforcementEnvironment {
 private:
     double lambda;
+    int chosenQP; // Set by doAction and used in la_act 
 public:
 	static const std::vector<double> actions;
 
-    std::function<std::vector<double>(void)> la_act = nullptr;
+    std::function<void(void)> la_act = nullptr;
     EncApp* encApp = nullptr;
-    State CU_state;
-    std::vector<Data::PointerWrapper<double>> data;
     double accumulated_reward;
 
     EncWrapper(double _lambda);
     EncWrapper(const EncWrapper& other);
 
-    Learn::LearningEnvironment* clone() const override;
+	virtual std::shared_ptr<ReinforcementEnvironment> cloneSharedPtr() const override;
 
     bool isCopyable() const override;
 
-    virtual std::vector<std::reference_wrapper<const Data::DataHandler>> getDataSources(void) override;
+    virtual void reset(size_t seed = 0) override;
 
-    virtual void reset(size_t seed, Learn::LearningMode mode, uint16_t iterationNumber = 0, uint64_t generationNumber = 0) override;
+    virtual void doAction(const Data::DataValue& action) override;
 
-    virtual void doAction(double actionID) override;
-
-    virtual double getScore(void) const override;
+    virtual double getLastReward(void) const override;
 
     virtual bool isTerminal(void) const override;
 

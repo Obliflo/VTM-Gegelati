@@ -1,5 +1,5 @@
 #include "encWrapper.h"
-// const std::vector<double> EncWrapper::actions{-10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+
 const std::vector<double> EncWrapper::actions{
   22, 
   // 23, 
@@ -37,47 +37,24 @@ const std::vector<double> EncWrapper::actions{
   55,
 };
 
-EncWrapper::EncWrapper(double lambda): LearningEnvironment(actions.size()), lambda(lambda), data(7) {
-  data.at(0).setPointer(&this->CU_state.w);             // width
-  data.at(1).setPointer(&this->CU_state.h);             // height
-  data.at(2).setPointer(&this->CU_state.depth);         // Depth
-  data.at(3).setPointer(&this->CU_state.average);       // average
-  data.at(4).setPointer(&this->CU_state.variance);      // variance
-  data.at(5).setPointer(&this->CU_state.near_average);  // n_average
-  data.at(6).setPointer(&this->CU_state.near_variance); // n_variance
+EncWrapper::EncWrapper(double lambda)
+  : ReinforcementEnvironment(
+      { Dimensions::Requirement(Data::DataType::type<double>({ 7 })) },
+      Dimensions::Requirement(Data::DataType::type<size_t>(), Dimensions::NumericRange<size_t>::atMost(actions.size())))
+  , lambda(lambda)
+{
+  this->dataSources.push_back(Data::DataValue::zeros<double>({ 7 }));
 }
 
-EncWrapper::EncWrapper(const EncWrapper& other): LearningEnvironment(other), lambda(other.lambda), data(other.data) {
-  data.at(0).setPointer(&this->CU_state.w);             // width
-  data.at(1).setPointer(&this->CU_state.h);             // height
-  data.at(2).setPointer(&this->CU_state.depth);         // Depth
-  data.at(3).setPointer(&this->CU_state.average);       // average
-  data.at(4).setPointer(&this->CU_state.variance);      // variance
-  data.at(5).setPointer(&this->CU_state.near_average);  // n_average
-  data.at(6).setPointer(&this->CU_state.near_variance); // n_variance
-}
-
-Learn::LearningEnvironment* EncWrapper::clone() const {
-    return new EncWrapper(*this);
+std::shared_ptr<Evaluation::ReinforcementEnvironment> EncWrapper::cloneSharedPtr() const {
+    return std::make_shared<EncWrapper>(this->lambda);
 }
 
 bool EncWrapper::isCopyable() const {
     return true;
 }
 
-std::vector<std::reference_wrapper<const Data::DataHandler>> EncWrapper::getDataSources(void) {
-    std::vector<std::reference_wrapper<const Data::DataHandler>> result;
-
-    result.push_back(this->data.at(0));
-    result.push_back(this->data.at(1));
-    result.push_back(this->data.at(2));
-    result.push_back(this->data.at(3));
-    result.push_back(this->data.at(4));
-
-    return result;
-}
-
-void EncWrapper::reset(size_t seed, Learn::LearningMode mode, uint16_t iterationNumber, uint64_t generationNumber) {
+void EncWrapper::reset(size_t seed) {
     // TODO : change input file based on seed/iterationNumber/generationNumber
     accumulated_reward = 0.0;
     encode();
@@ -115,7 +92,7 @@ void EncWrapper::encode(void)
 
   encApp->createLib(0);
 
-  // TODO Inject the method to use the Agent for QP selection
+  // Inject the methods to use the Agent for QP selection
   encApp->getEncLib()->getCuEncoder()->getAgentQP = std::bind(EncWrapper::getAction, this, std::placeholders::_1);
   encApp->getEncLib()->getGOPEncoder()->recon_callback = std::bind(EncWrapper::reconCallback, this, std::placeholders::_1);
 
@@ -152,14 +129,11 @@ void EncWrapper::encode(void)
   encApp = nullptr;
 }
 
-void EncWrapper::doAction(double actionID) {
-    // TODO should put the given QP in a variable that will then be accessed by VTM
+void EncWrapper::doAction(const Data::DataValue& action) {
+    chosenQP = actions[action.getScalar<size_t>()];
 }
 
-double EncWrapper::getScore(void) const {
-    // TODO compare bitrate and reward lower bitrate score += -bitrate
-    // and also reward semantic fidelity (so compute semantic map and difference to original)
-    // should use a parameter to see how important the two are to each other
+double EncWrapper::getLastReward(void) const {
     return accumulated_reward;
 }
 
@@ -170,18 +144,22 @@ bool EncWrapper::isTerminal(void) const {
 
 int EncWrapper::getAction(EncWrapper *wrapper, State state) {
   // Set the state
-  wrapper->CU_state = state;
+  wrapper->dataSources.at(0).setScalarAt(state.w,             0);
+  wrapper->dataSources.at(0).setScalarAt(state.h,             1);
+  wrapper->dataSources.at(0).setScalarAt(state.depth,         2);
+  wrapper->dataSources.at(0).setScalarAt(state.average,       3);
+  wrapper->dataSources.at(0).setScalarAt(state.variance,      4);
+  wrapper->dataSources.at(0).setScalarAt(state.near_average,  5);
+  wrapper->dataSources.at(0).setScalarAt(state.near_variance, 6);
 
   if (wrapper->la_act == nullptr) {
     return 0;
   }
   
   // Get the actions
-  std::vector<double> actions = wrapper->la_act();
-  double action = wrapper->actions[actions.front()]; 
-  
-  // Return action
-  return action;
+  wrapper->la_act();
+
+  return wrapper->chosenQP;
 }
 
 
