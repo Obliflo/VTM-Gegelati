@@ -21,3 +21,5 @@ deploy
 *.yuv
 *.bin
 /dat
+.env
+/data
