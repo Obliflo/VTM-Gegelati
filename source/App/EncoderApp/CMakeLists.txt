@@ -19,6 +19,7 @@ file(GLOB
   Enc*.cpp
   encWrapper.cpp
   eventReinforcementProblem.cpp
+  instructions.cpp
   trainingmain.cpp
 )
 
@@ -27,6 +28,7 @@ file(GLOB
   Enc*.cpp
   encWrapper.cpp
   eventReinforcementProblem.cpp
+  instructions.cpp
   inferencemain.cpp
 )
 
@@ -35,6 +37,7 @@ file(GLOB
   Enc*.h
   encWrapper.h
   eventReinforcementProblem.h
+  instructions.h
 )
 
 # get additional libs for gcc on Ubuntu systems

@@ -5,28 +5,13 @@
 
 #include "encWrapper.h"
 #include "eventReinforcementProblem.h"
+#include "instructions.h"
 
 int main(int argc, char** argv) {
 
 	// Create the instruction instructionSet for programs
 	Instructions::Set instructionSet;
-	auto minus = [](double a, double b) -> double { return a - b; };
-	auto add = [](double a, double b) -> double { return a + b; };
-	auto mult = [](double a, double b) -> double { return a * b; };
-	auto div = [](double a, double b) -> double { return a / b; };
-	auto max = [](double a, double b) -> double { return std::max(a, b); };
-	auto ln = [](double a) -> double { return std::log(a); };
-	auto exp = [](double a) -> double { return std::exp(a); };
-	auto sinus = [](double a) -> double { return std::sin(a); };
-
-	instructionSet.add(*(new Instructions::LambdaInstruction<double, double, double>(minus, "$0 = $1 - $2;")));
-	instructionSet.add(*(new Instructions::LambdaInstruction<double, double, double>(add, "$0 = $1 + $2;")));
-	instructionSet.add(*(new Instructions::LambdaInstruction<double, double, double>(mult, "$0 = $1 * $2;")));
-	instructionSet.add(*(new Instructions::LambdaInstruction<double, double, double>(div, "$0 = $1 / $2;")));
-	instructionSet.add(*(new Instructions::LambdaInstruction<double, double, double>(max, "$0 = (($1) < ($2)) ? ($2) : ($1);")));
-	instructionSet.add(*(new Instructions::LambdaInstruction<double, double>(exp, "$0 = exp($1);")));
-	instructionSet.add(*(new Instructions::LambdaInstruction<double, double>(ln, "$0 = log($1);")));
-	instructionSet.add(*(new Instructions::LambdaInstruction<double, double>(sinus, "$0 = sin($1);")));
+	fillInstructionSet(instructionSet);
 
 	// Setup the Learning Environment (LE)
     initROM();
@@ -63,9 +48,7 @@ int main(int argc, char** argv) {
 
 	std::cout << data.summary() << std::endl;
 
-	for (unsigned int i = 0; i < instructionSet.getNbInstructions(); i++) {
-		delete (&instructionSet.getInstruction(i));
-	}
+	deleteInstructionSet(instructionSet);
 
     destroyROM();
 }
