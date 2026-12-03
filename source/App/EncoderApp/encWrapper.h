@@ -7,14 +7,34 @@
 #include <opencv2/core.hpp>
 #include <opencv2/highgui.hpp>
 #include <opencv2/imgproc.hpp>
+#include <string.h>
 
 #include "EncApp.h"
 #include "EncLibCommon.h"
+
+struct DatasetImage {
+    std::string filename;
+    size_t nbBitsOrig;
+    size_t nbBitsQP22;
+    size_t nbBitsQP27;
+    size_t nbBitsQP32;
+    size_t nbBitsQP37;
+
+    float distQP22;
+    float distQP27;
+    float distQP32;
+    float distQP37;
+};
 
 class EncWrapper : public Evaluation::ReinforcementEnvironment {
 private:
     double lambda;
     int chosenQP; // Set by doAction and used in la_act 
+
+    RNG::RNG rng;
+    static std::vector<DatasetImage> dataset;
+    int selectedImageIdx;
+
 public:
 	static const std::vector<double> actions;
 
@@ -40,6 +60,8 @@ public:
     static int getAction(EncWrapper *wrapper, State state);
 
     static void reconCallback(EncWrapper *wrapper, Picture* pic);
+
+    static void setUpDataset();
 
 private:
     // encode file (like the encmain.cpp) 

@@ -13,7 +13,10 @@ int main(int argc, char** argv) {
 	Instructions::Set instructionSet;
 	fillInstructionSet(instructionSet);
 
-	// Setup the Learning Environment (LE)
+	// Setup the dataset
+	EncWrapper::setUpDataset();
+
+	// Setup the Encoder ROM
     initROM();
 
 	// Setup environment and problem 

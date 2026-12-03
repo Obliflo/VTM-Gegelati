@@ -37,6 +37,8 @@ const std::vector<double> EncWrapper::actions{
   55,
 };
 
+std::vector<DatasetImage> EncWrapper::dataset;
+
 EncWrapper::EncWrapper(double lambda)
   : ReinforcementEnvironment(
       { Dimensions::Requirement(Data::DataType::type<double>({ 7 })) },
@@ -54,26 +56,61 @@ bool EncWrapper::isCopyable() const {
     return true;
 }
 
+void EncWrapper::setUpDataset() {
+  std::ifstream file(ROOT_DIR "/data/dataset_results.csv");
+  std::string line;
+
+  if (!file.is_open()) return;
+
+  // Skip header
+  std::getline(file, line);
+
+  while (std::getline(file, line)) {
+      std::stringstream ss(line);
+      std::string value;
+      std::vector<std::string> row;
+
+      while (std::getline(ss, value, ',')) {
+          row.push_back(value);
+      }
+      if (row.size() < 13) continue;
+
+      DatasetImage img;
+      img.filename   = row[0] + ".cfg";
+      img.nbBitsOrig  = std::stoull(row[5]);
+      img.nbBitsQP22  = std::stoull(row[6]);
+      img.nbBitsQP27  = std::stoull(row[8]);
+      img.nbBitsQP32  = std::stoull(row[10]);
+      img.nbBitsQP37  = std::stoull(row[12]);
+      img.distQP22    = std::stof(row[7]);
+      img.distQP27    = std::stof(row[9]);
+      img.distQP32    = std::stof(row[11]);
+      img.distQP37    = std::stof(row[13]);
+
+      EncWrapper::dataset.push_back(img);
+  }
+}
+
 void EncWrapper::reset(size_t seed) {
-    // TODO : change input file based on seed/iterationNumber/generationNumber
-    accumulated_reward = 0.0;
-    encode();
+  this->rng.setSeed(seed);
+
+  selectedImageIdx = this->rng.getUnsignedInt64(0, EncWrapper::dataset.size() - 1);
+  accumulated_reward = 0.0;
+  encode();
 }
 
 void EncWrapper::encode(void)
 {
   // Create a new EncApp, set the options correctly
-  int   argc   = 9;
+  int   argc   = 7;
   char* argv[] = {
     (char*) "./Encoder",
     (char*) "-c",
     (char*) ROOT_DIR "/cfg/encoder_intra_vtm.cfg",
     (char*) "-c",
-    (char*) ROOT_DIR  "/cfg/museum_small.yuv.cfg",
-    (char*) "-i",
-    (char*) ROOT_DIR "/data/museum_small.yuv",
-    (char*) "-b",
-    (char*) "/dev/null",
+    (char*) dataset[selectedImageIdx].filename.c_str(),
+    (char*) "-v",
+    (char*) "0",
   };
 
   std::string                 SIMD;
