@@ -131,7 +131,7 @@ void EncWrapper::encode(void)
 
   // Inject the methods to use the Agent for QP selection
   encApp->getEncLib()->getCuEncoder()->getAgentQP = std::bind(EncWrapper::getAction, this, std::placeholders::_1);
-  encApp->getEncLib()->getGOPEncoder()->recon_callback = std::bind(EncWrapper::reconCallback, this, std::placeholders::_1);
+  encApp->getEncLib()->getGOPEncoder()->recon_callback = std::bind(EncWrapper::reconCallback, this, std::placeholders::_1, std::placeholders::_2);
 
   // Start the encoding
   bool eos = false;
@@ -200,7 +200,7 @@ int EncWrapper::getAction(EncWrapper *wrapper, State state) {
 }
 
 
-void EncWrapper::reconCallback(EncWrapper *wrapper, Picture* pic) {
+void EncWrapper::reconCallback(EncWrapper *wrapper, Picture* pic, double psnr) {
 
   // Get the distortion and bits used by the encoder
   uint64_t dist = pic->cs->dist;
@@ -257,6 +257,9 @@ void EncWrapper::reconCallback(EncWrapper *wrapper, Picture* pic) {
   wrapper->accumulated_reward += 0.0;
 #else
   // Update reward
-  wrapper->accumulated_reward += -(wrapper->lambda * dist + fracBits);
+  DatasetImage image = EncWrapper::dataset[wrapper->selectedImageIdx];
+  double compression = ((double) image.nbBitsOrig) / (fracBits >> SCALE_BITS);
+  wrapper->accumulated_reward += (compression < 200) ? (compression - 200) * 10 : 0;
+  wrapper->accumulated_reward += psnr;
 #endif
 }

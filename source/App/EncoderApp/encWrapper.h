@@ -59,7 +59,7 @@ public:
 
     static int getAction(EncWrapper *wrapper, State state);
 
-    static void reconCallback(EncWrapper *wrapper, Picture* pic);
+    static void reconCallback(EncWrapper *wrapper, Picture* pic, double psnr);
 
     static void setUpDataset();
 

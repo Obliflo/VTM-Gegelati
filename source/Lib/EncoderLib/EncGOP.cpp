@@ -4888,7 +4888,10 @@ void EncGOP::compressGOP(int pocLast, int numPicRcvd, PicList &rcListPic, std::l
 
     if (recon_callback) {
       // Callback for reward calculations
-      recon_callback(pcPic);
+      double psnrYUV = MAX_DOUBLE;
+      double mseYUV  = MAX_DOUBLE;
+      m_gcAnalyzeAll.calculateCombinedValues(pcPic->chromaFormat, psnrYUV, mseYUV, pcPic->m_bitDepths);
+      recon_callback(pcPic, psnrYUV);
     }
 
     pcPic->destroyTempBuffers();
