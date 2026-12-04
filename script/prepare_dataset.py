@@ -78,7 +78,7 @@ def process_image(file):
     with open(cfg_path, "w") as f:
         f.write(f"InputFile : {raw_path}\nInputBitDepth : {depth}\nInputChromaFormat : 444\n")
         f.write(f"SourceWidth : {CROP_WIDTH}\nSourceHeight : {CROP_HEIGHT}\nFramesToBeEncoded : 1\n")
-        f.write(f'FrameRate : 24\nInternalBitDepth : {depth}\nReconFile : ""\nBitstreamFile : /dev/null')
+        f.write(f'FrameRate : 24\nInternalBitDepth : {depth}\nBitstreamFile : /dev/null')
     
     # Parallelize QPs for this image
     with ProcessPoolExecutor(4) as executor:
