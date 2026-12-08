@@ -41,6 +41,8 @@ public:
     std::function<void(void)> la_act = nullptr;
     EncApp* encApp = nullptr;
     double accumulated_reward;
+    char* inference_file = nullptr;
+    char* result_file = (char *) ROOT_DIR "/result.yuv";
 
     EncWrapper(double _lambda);
     EncWrapper(const EncWrapper& other);

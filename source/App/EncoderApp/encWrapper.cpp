@@ -102,16 +102,30 @@ void EncWrapper::reset(size_t seed) {
 void EncWrapper::encode(void)
 {
   // Create a new EncApp, set the options correctly
-  int   argc   = 7;
-  char* argv[] = {
-    (char*) "./Encoder",
-    (char*) "-c",
-    (char*) ROOT_DIR "/cfg/encoder_intra_vtm.cfg",
-    (char*) "-c",
-    (char*) dataset[selectedImageIdx].filename.c_str(),
-    (char*) "-v",
-    (char*) "0",
+
+  std::vector<std::string> strings{ 
+    "./Encoder", "-v", "0",
+    "-c", ROOT_DIR "/cfg/encoder_intra_vtm.cfg",
   };
+  if (!inference_file) {
+    strings.push_back("-c");
+    strings.push_back(dataset[selectedImageIdx].filename);
+  } else {
+    strings.push_back("-c");
+    strings.push_back(inference_file);
+    strings.push_back("-o");
+    strings.push_back(result_file);
+  }
+
+  std::vector<char*> cstrings;
+  cstrings.reserve(strings.size());
+
+  for (size_t i = 0; i < strings.size(); i++) {
+    cstrings.push_back(const_cast<char*>(strings[i].c_str()));
+  }
+
+  int argc = cstrings.size();
+  char** argv = &cstrings[0];
 
   std::string                 SIMD;
   ProgramOptionsLite::Options opts;
