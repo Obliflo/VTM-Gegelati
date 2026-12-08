@@ -79,8 +79,8 @@ add_executable( encTraining ${TRAIN_SRC_FILES} ${TRAIN_INC_FILES} ${NATVIS_FILES
 include_directories(${CMAKE_CURRENT_BINARY_DIR} ${GEGELATI_INCLUDE_DIRS})
 
 # add executable
-# add_executable( encInference ${INFERENCE_SRC_FILES} ${TRAIN_INC_FILES} ${NATVIS_FILES} )
-# include_directories(${CMAKE_CURRENT_BINARY_DIR} ${GEGELATI_INCLUDE_DIRS})
+add_executable( encInference ${INFERENCE_SRC_FILES} ${TRAIN_INC_FILES} ${NATVIS_FILES} )
+include_directories(${CMAKE_CURRENT_BINARY_DIR} ${GEGELATI_INCLUDE_DIRS})
 
 if( DEFINED ENABLE_TRACING )
   if( ENABLE_TRACING )
@@ -107,8 +107,8 @@ target_link_libraries( ${EXE_NAME} CommonLib EncoderLib DecoderLib Utilities ${A
 target_link_libraries( encTraining CommonLib EncoderLib DecoderLib Utilities ${GEGELATI_LIBRARIES} ${OpenCV_LIBS} ${ADDITIONAL_LIBS} )
 target_compile_definitions( encTraining PRIVATE ROOT_DIR="${CMAKE_SOURCE_DIR}")
 
-# target_link_libraries( encInference CommonLib EncoderLib DecoderLib Utilities ${GEGELATI_LIBRARIES} ${OpenCV_LIBS} ${ADDITIONAL_LIBS} )
-# target_compile_definitions( encInference PRIVATE ROOT_DIR="${CMAKE_SOURCE_DIR}")
+target_link_libraries( encInference CommonLib EncoderLib DecoderLib Utilities ${GEGELATI_LIBRARIES} ${OpenCV_LIBS} ${ADDITIONAL_LIBS} )
+target_compile_definitions( encInference PRIVATE ROOT_DIR="${CMAKE_SOURCE_DIR}")
 
 if( EXTENSION_360_VIDEO )
   target_link_libraries( ${EXE_NAME} Lib360 AppEncHelper360 )
