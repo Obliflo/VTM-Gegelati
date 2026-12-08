@@ -30,6 +30,7 @@ class EncWrapper : public Evaluation::ReinforcementEnvironment {
 private:
     double lambda;
     int chosenQP; // Set by doAction and used in la_act 
+    bool is_terminal;
 
     RNG::RNG rng;
     static std::vector<DatasetImage> dataset;

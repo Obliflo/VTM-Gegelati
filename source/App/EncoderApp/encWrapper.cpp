@@ -96,6 +96,7 @@ void EncWrapper::reset(size_t seed) {
 
   selectedImageIdx = this->rng.getUnsignedInt64(0, EncWrapper::dataset.size() - 1);
   accumulated_reward = 0.0;
+  is_terminal = false;
   encode();
 }
 
@@ -189,8 +190,7 @@ double EncWrapper::getLastReward(void) const {
 }
 
 bool EncWrapper::isTerminal(void) const {
-    // TODO : should return true when encoding is finished
-    return false;
+    return is_terminal;
 }
 
 int EncWrapper::getAction(EncWrapper *wrapper, State state) {
@@ -215,7 +215,7 @@ int EncWrapper::getAction(EncWrapper *wrapper, State state) {
 
 
 void EncWrapper::reconCallback(EncWrapper *wrapper, Picture* pic, double psnr) {
-
+  wrapper->is_terminal = true;
   // Get the distortion and bits used by the encoder
   uint64_t dist = pic->cs->dist;
   uint64_t fracBits = pic->cs->fracBits;
