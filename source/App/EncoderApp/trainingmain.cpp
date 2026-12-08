@@ -51,7 +51,5 @@ int main(int argc, char** argv) {
 
 	std::cout << data.summary() << std::endl;
 
-	deleteInstructionSet(instructionSet);
-
     destroyROM();
 }

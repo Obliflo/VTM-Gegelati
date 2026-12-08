@@ -15,9 +15,4 @@
 */
 void fillInstructionSet(Instructions::Set& set);
 
-/**
-* Delete the instructions in the given instruction set.
-*/
-void deleteInstructionSet(Instructions::Set& set);
-
 #endif

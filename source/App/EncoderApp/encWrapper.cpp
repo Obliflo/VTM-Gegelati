@@ -42,7 +42,7 @@ std::vector<DatasetImage> EncWrapper::dataset;
 EncWrapper::EncWrapper(double lambda)
   : ReinforcementEnvironment(
       { Dimensions::Requirement(Data::DataType::type<double>({ 7 })) },
-      Dimensions::Requirement(Data::DataType::type<size_t>(), Dimensions::NumericRange<size_t>::atMost(actions.size())))
+      Dimensions::Requirement(Data::DataType::type<size_t>(), Constraints::NumericRange<size_t>::atMost(actions.size())))
   , lambda(lambda)
 {
   this->dataSources.push_back(Data::DataValue::zeros<double>({ 7 }));

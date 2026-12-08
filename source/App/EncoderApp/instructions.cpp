@@ -16,22 +16,16 @@ void fillInstructionSet(Instructions::Set& set) {
 	auto tan = [](double a) -> double { return std::tan(a); };
 	auto pi = [](double a) -> double { return M_PI; };
 
-	set.add(*(new Instructions::LambdaInstruction<double, double, double>(minus)));
-	set.add(*(new Instructions::LambdaInstruction<double, double, double>(add)));
-	set.add(*(new Instructions::LambdaInstruction<double, double, double>(mult)));
-	set.add(*(new Instructions::LambdaInstruction<double, double, double>(div)));
-	set.add(*(new Instructions::LambdaInstruction<double, double, double>(max)));
-	set.add(*(new Instructions::LambdaInstruction<double, double>(exp)));
-	set.add(*(new Instructions::LambdaInstruction<double, double>(ln)));
-	set.add(*(new Instructions::LambdaInstruction<double, double>(cos)));
-	set.add(*(new Instructions::LambdaInstruction<double, double>(sin)));
-	set.add(*(new Instructions::LambdaInstruction<double, double>(tan)));
+	set.add(std::make_shared<Instructions::LambdaInstruction<double, double, double>>(minus));
+	set.add(std::make_shared<Instructions::LambdaInstruction<double, double, double>>(add));
+	set.add(std::make_shared<Instructions::LambdaInstruction<double, double, double>>(mult));
+	set.add(std::make_shared<Instructions::LambdaInstruction<double, double, double>>(div));
+	set.add(std::make_shared<Instructions::LambdaInstruction<double, double, double>>(max));
+	set.add(std::make_shared<Instructions::LambdaInstruction<double, double>>(exp));
+	set.add(std::make_shared<Instructions::LambdaInstruction<double, double>>(ln));
+	set.add(std::make_shared<Instructions::LambdaInstruction<double, double>>(cos));
+	set.add(std::make_shared<Instructions::LambdaInstruction<double, double>>(sin));
+	set.add(std::make_shared<Instructions::LambdaInstruction<double, double>>(tan));
 
-	set.add(*(new Instructions::LambdaInstruction<double, double>(pi)));
-}
-
-void deleteInstructionSet(Instructions::Set& set) {
-	for (unsigned int i = 0; i < set.getNbInstructions(); i++) {
-		delete (&set.getInstruction(i));
-	}
+	set.add(std::make_shared<Instructions::LambdaInstruction<double, double>>(pi));
 }
