@@ -40,12 +40,14 @@ const std::vector<double> EncWrapper::actions{
 std::vector<DatasetImage> EncWrapper::dataset;
 
 EncWrapper::EncWrapper(double lambda)
-  : ReinforcementEnvironment(
-      { Dimensions::Requirement(Data::DataType::type<double>({ 7 })) },
-      Dimensions::Requirement(Data::DataType::type<size_t>(), Constraints::NumericRange<size_t>::atMost(actions.size())))
+  : ReinforcementEnvironment({ Dimensions::Requirement(Data::DataType::type<double>({ 7 })),
+                               Dimensions::Requirement(Data::DataType::type<int16_t>({ 128, 128 })) },
+                             Dimensions::Requirement(Data::DataType::type<size_t>(),
+                                                     Constraints::NumericRange<size_t>::atMost(actions.size())))
   , lambda(lambda)
 {
   this->dataSources.push_back(Data::DataValue::zeros<double>({ 7 }));
+  this->dataSources.push_back(Data::DataValue::zeros<int16_t>({ 128, 128 }));
 }
 
 std::shared_ptr<Evaluation::ReinforcementEnvironment> EncWrapper::cloneSharedPtr() const {
@@ -181,7 +183,7 @@ void EncWrapper::encode(void)
   encApp = nullptr;
 }
 
-void EncWrapper::doAction(const Data::DataValue& action) {
+void EncWrapper::applyAction(const Data::DataValue& action) {
     chosenQP = actions[action.getScalar<size_t>()];
 }
 
@@ -202,6 +204,8 @@ int EncWrapper::getAction(EncWrapper *wrapper, State state) {
   wrapper->dataSources.at(0).setScalarAt(state.variance,      4);
   wrapper->dataSources.at(0).setScalarAt(state.near_average,  5);
   wrapper->dataSources.at(0).setScalarAt(state.near_variance, 6);
+
+  wrapper->dataSources[1] = Data::DataValue::array2d<std::vector<std::vector<int16_t>>>(*state.cu_pixels);
 
   if (wrapper->la_act == nullptr) {
     return 0;

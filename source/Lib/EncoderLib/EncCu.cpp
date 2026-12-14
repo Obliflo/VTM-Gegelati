@@ -553,11 +553,14 @@ void EncCu::xCompressCU( CodingStructure*& tempCS, CodingStructure*& bestCS, Par
     double area = (uiRPelX - uiLPelX) * (uiBPelY - uiTPelY);
     int64_t sum = 0;
     int64_t sum_sq = 0;
-    for (int x = uiLPelX; x < uiRPelX; x++){
-      for (int y = uiTPelY; y < uiBPelY; y++){
+    // Initialize pixels array with 128x128 size
+    std::vector<std::vector<Pel>> cu_pixels(128, std::vector<Pel>(128, 0));
+    for (int y = uiTPelY; y < uiBPelY; y++){
+      for (int x = uiLPelX; x < uiRPelX; x++){
         Pel value = buf_Y.at(x, y); 
         sum += value;
         sum_sq += value * value;
+        cu_pixels.at(y - uiTPelY)[x - uiLPelX] = value;
       }
     }
     double average = double(sum) / area;
@@ -597,6 +600,8 @@ void EncCu::xCompressCU( CodingStructure*& tempCS, CodingStructure*& bestCS, Par
       variance, // var
       n_average, // n_avg
       n_variance, // n_var
+
+      &cu_pixels,
       // VTM
       0.0, // mask_ratio
       0.0, // n_mask_ratio

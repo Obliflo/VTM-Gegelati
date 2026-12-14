@@ -73,6 +73,9 @@ struct State {
   double variance = 0;
   double near_average = 0;
   double near_variance = 0;
+  // cu_pixels pointer
+  std::vector<std::vector<Pel>>* cu_pixels;
+
   // VTM
   double mask_ratio = 0.0;
   double near_mask_ratio = 0.0;

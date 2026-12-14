@@ -54,7 +54,7 @@ public:
 
     virtual void reset(size_t seed = 0) override;
 
-    virtual void doAction(const Data::DataValue& action) override;
+    virtual void applyAction(const Data::DataValue& action) override;
 
     virtual double getLastReward(void) const override;
 
