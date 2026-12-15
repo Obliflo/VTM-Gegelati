@@ -5,7 +5,7 @@
 
 #include "encWrapper.h"
 #include "eventReinforcementProblem.h"
-#include "instructions.h"
+#include "gegelatiHelper.h"
 
 int main(int argc, char** argv) {
 

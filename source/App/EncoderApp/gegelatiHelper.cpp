@@ -1,7 +1,7 @@
 #define _USE_MATH_DEFINES // To get M_PI
 #include <math.h>
 
-#include "instructions.h"
+#include "gegelatiHelper.h"
 
 void fillInstructionSet(Instructions::Set& set) {
 	auto minus = [](double a, double b) -> double { return a - b; };
@@ -54,4 +54,10 @@ void fillInstructionSet(Instructions::Set& set) {
 
 	set.add(std::make_shared<Instructions::LambdaInstruction<double, const int16_t[3][3]>>(sobelMagn));	// 11 
 	set.add(std::make_shared<Instructions::LambdaInstruction<double, const int16_t[3][3]>>(sobelDir));	// 12
+}
+
+
+const char* GetEnv(const char* tag, const char* def) noexcept {
+	const char* ret = std::getenv(tag);
+	return ret ? ret : def;
 }

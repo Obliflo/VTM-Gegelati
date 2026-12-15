@@ -5,8 +5,8 @@
 * used in all pendulum related project in a single place.
 */
 
-#ifndef INSTRUCTIONS_H
-#define INSTRUCTIONS_H
+#ifndef GEGELATI_HELPER_H
+#define GEGELATI_HELPER_H
 
 #include <gegelati.h>
 
@@ -15,4 +15,9 @@
 */
 void fillInstructionSet(Instructions::Set& set);
 
-#endif
+/**
+ * Get the value of the environment variable, or def if undefined.
+ */
+const char* GetEnv(const char* tag, const char* def=nullptr) noexcept;
+
+#endif // GEGELATI_HELPER_H
