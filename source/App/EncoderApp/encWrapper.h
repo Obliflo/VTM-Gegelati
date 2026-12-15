@@ -64,7 +64,7 @@ public:
 
     static void reconCallback(EncWrapper *wrapper, Picture* pic, double psnr);
 
-    static void setUpDataset();
+    static void setUpDataset(const char* csvFile);
 
 private:
     // encode file (like the encmain.cpp) 

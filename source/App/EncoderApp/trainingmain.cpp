@@ -14,7 +14,7 @@ int main(int argc, char** argv) {
 	fillInstructionSet(instructionSet);
 
 	// Setup the dataset
-	EncWrapper::setUpDataset();
+	EncWrapper::setUpDataset(ROOT_DIR "/data/dataset_results.csv");
 
 	// Setup the Encoder ROM
     initROM();

@@ -58,8 +58,8 @@ bool EncWrapper::isCopyable() const {
     return true;
 }
 
-void EncWrapper::setUpDataset() {
-  std::ifstream file(ROOT_DIR "/data/dataset_results.csv");
+void EncWrapper::setUpDataset(const char* csvFile) {
+  std::ifstream file(csvFile);
   std::string line;
 
   if (!file.is_open()) return;
