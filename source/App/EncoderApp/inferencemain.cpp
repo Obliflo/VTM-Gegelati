@@ -8,30 +8,30 @@
 #include "gegelatiHelper.h"
 
 int main(int argc, char** argv) {
+	// Get the environment variables
+	const char* datasetCsvPath = GetEnv("VTM_DATASET_PATH", ROOT_DIR "/data/dataset_results.csv");
+	const char* initialConfigFile = GetEnv("VTM_INITIAL_CONFIG", ROOT_DIR "/cfg/encoder_intra_vtm.cfg");
 
 	// Create the instruction instructionSet for programs
 	Instructions::Set instructionSet;
 	fillInstructionSet(instructionSet);
 
 	// Setup the dataset
-	EncWrapper::setUpDataset(ROOT_DIR "/data/dataset_results.csv");
+	EncWrapper::initialConfigPath = std::string(initialConfigFile);
+	EncWrapper::setUpDataset(datasetCsvPath);
 
 	// Setup the Encoder ROM
     initROM();
 
 	// Setup environment and problem 
 	std::shared_ptr<EncWrapper> encWrapper = std::make_shared<EncWrapper>(0.5);
-	switch (argc)
-	{
-	case 3:
-		encWrapper->result_file = argv[2];
-	case 2:
-		encWrapper->inference_file = argv[1];
-		break;
-	default:
-		printf("Wrong number of arguments. Try `./encInference <inputConfigFile>` or `./encInference <inputConfigFile> <outputFile>`\n");
-		break;
+	if (argc != 4) {
+		printf("Wrong number of arguments. Try `./encInference <dotFile> <inputConfigFile> <outputFile>`\n");
+		exit(1);
 	}
+	// Set files
+	encWrapper->inference_file = argv[2];
+	encWrapper->result_file = argv[3];
 
 	std::shared_ptr<EventReinforcementProblem> problem = std::make_shared<EventReinforcementProblem>(encWrapper, 0, "EncodingProblem");
 
@@ -54,7 +54,7 @@ int main(int argc, char** argv) {
 	// Configure modules
 	std::shared_ptr<Evolution::Module> module = config.buildModule();
 	std::vector<std::string> representations = {"MyTPG", "MyLGP"};
-	module->setInitialization(std::make_shared<Evolution::ImportStep>(config.names.population, ROOT_DIR "/dat/24.dot", representations, "Import"));
+	module->setInitialization(std::make_shared<Evolution::ImportStep>(config.names.population, argv[1], representations, "Import"));
 
 	module->remove("ParentSelection");
 	module->remove("Reproduction");

@@ -8,13 +8,18 @@
 #include "gegelatiHelper.h"
 
 int main(int argc, char** argv) {
+	// Get the environment variables
+	const char* exportPath = GetEnv("VTM_EXPORT_PATH", ROOT_DIR "/dat/");
+	const char* datasetCsvPath = GetEnv("VTM_DATASET_PATH", ROOT_DIR "/data/dataset_results.csv");
+	const char* initialConfigFile = GetEnv("VTM_INITIAL_CONFIG", ROOT_DIR "/cfg/encoder_intra_vtm.cfg");
 
 	// Create the instruction instructionSet for programs
 	Instructions::Set instructionSet;
 	fillInstructionSet(instructionSet);
 
 	// Setup the dataset
-	EncWrapper::setUpDataset(ROOT_DIR "/data/dataset_results.csv");
+	EncWrapper::initialConfigPath = std::string(initialConfigFile);
+	EncWrapper::setUpDataset(datasetCsvPath);
 
 	// Setup the Encoder ROM
     initROM();
@@ -41,8 +46,7 @@ int main(int argc, char** argv) {
 
 	// Configure modules
 	std::shared_ptr<Evolution::Module> module = config.buildModule();
-	module->addSubModule(std::make_shared<Evolution::ExportStep>(config.names.population, ROOT_DIR "/dat/", true, config.names.trainingFitness, "myExport"));
-
+	module->addSubModule(std::make_shared<Evolution::ExportStep>(config.names.population, exportPath, true, config.names.trainingFitness, "myExport"));
 	// Summary of module
 	std::cout << module->summary(1) << std::endl;
 

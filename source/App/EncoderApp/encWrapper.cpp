@@ -38,6 +38,7 @@ const std::vector<double> EncWrapper::actions{
 };
 
 std::vector<DatasetImage> EncWrapper::dataset;
+std::string EncWrapper::initialConfigPath = "";
 
 EncWrapper::EncWrapper(double lambda)
   : ReinforcementEnvironment({ Dimensions::Requirement(Data::DataType::type<double>({ 7 })),
@@ -104,11 +105,13 @@ void EncWrapper::reset(size_t seed) {
 
 void EncWrapper::encode(void)
 {
+  if (EncWrapper::initialConfigPath.compare("") == 0) {
+    return;
+  }
   // Create a new EncApp, set the options correctly
-
   std::vector<std::string> strings{ 
     "./Encoder", "-v", "0",
-    "-c", ROOT_DIR "/cfg/encoder_intra_vtm.cfg",
+    "-c", EncWrapper::initialConfigPath,
   };
   if (!inference_file) {
     strings.push_back("-c");

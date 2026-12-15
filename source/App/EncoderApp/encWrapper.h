@@ -38,7 +38,8 @@ private:
 
 public:
 	static const std::vector<double> actions;
-
+    static std::string initialConfigPath;
+    
     std::function<void(void)> la_act = nullptr;
     EncApp* encApp = nullptr;
     double accumulated_reward;
