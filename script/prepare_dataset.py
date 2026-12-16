@@ -71,8 +71,9 @@ def process_image(file):
     _, _, pix_fmt = get_image_info(img_path)
     raw_path = os.path.join(OUTPUT_DIR, f"{os.path.splitext(file)[0]}.yuv")
     depth = convert_to_yuv(img_path, raw_path, pix_fmt)
-    
-    row = {"file": raw_path, "width": f"{CROP_WIDTH}", "height": f"{CROP_HEIGHT}", "pix_fmt": f"{pix_fmt}", "bit_depth": f"{depth}", "raw_bits": os.path.getsize(raw_path) * 8}
+
+    raw_path_relative = os.path.relpath(raw_path, IMAGES_DIR)
+    row = {"file": raw_path_relative, "width": f"{CROP_WIDTH}", "height": f"{CROP_HEIGHT}", "pix_fmt": f"{pix_fmt}", "bit_depth": f"{depth}", "raw_bits": os.path.getsize(raw_path) * 8}
 
     cfg_path = f"{raw_path}.cfg"
     with open(cfg_path, "w") as f:

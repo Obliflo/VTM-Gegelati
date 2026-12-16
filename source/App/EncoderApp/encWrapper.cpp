@@ -59,7 +59,7 @@ bool EncWrapper::isCopyable() const {
     return true;
 }
 
-void EncWrapper::setUpDataset(const char* csvFile) {
+void EncWrapper::setUpDataset(const char* csvFile, const char* rootPath) {
   std::ifstream file(csvFile);
   std::string line;
 
@@ -79,7 +79,7 @@ void EncWrapper::setUpDataset(const char* csvFile) {
       if (row.size() < 13) continue;
 
       DatasetImage img;
-      img.filename   = row[0] + ".cfg";
+      img.filename   = rootPath + row[0] + ".cfg";
       img.nbBitsOrig  = std::stoull(row[5]);
       img.nbBitsQP22  = std::stoull(row[6]);
       img.nbBitsQP27  = std::stoull(row[8]);

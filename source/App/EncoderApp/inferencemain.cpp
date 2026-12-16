@@ -9,7 +9,8 @@
 
 int main(int argc, char** argv) {
 	// Get the environment variables
-	const char* datasetCsvPath = GetEnv("VTM_DATASET_PATH", ROOT_DIR "/data/dataset_results.csv");
+	const char* datasetCsvPath = GetEnv("VTM_DATASET_CSV_PATH", ROOT_DIR "/data/dataset_results.csv");
+	const char* datasetRootPath = GetEnv("VTM_DATASET_ROOT_PATH", ROOT_DIR "/data/dataset/");
 	const char* initialConfigFile = GetEnv("VTM_INITIAL_CONFIG", ROOT_DIR "/cfg/encoder_intra_vtm.cfg");
 
 	// Create the instruction instructionSet for programs
@@ -18,7 +19,7 @@ int main(int argc, char** argv) {
 
 	// Setup the dataset
 	EncWrapper::initialConfigPath = std::string(initialConfigFile);
-	EncWrapper::setUpDataset(datasetCsvPath);
+	EncWrapper::setUpDataset(datasetCsvPath, datasetRootPath);
 
 	// Setup the Encoder ROM
     initROM();
