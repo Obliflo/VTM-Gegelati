@@ -223,8 +223,7 @@ int EncWrapper::getAction(EncWrapper *wrapper, State state) {
 
 void EncWrapper::reconCallback(EncWrapper *wrapper, Picture* pic, double psnr) {
   wrapper->is_terminal = true;
-  // Get the distortion and bits used by the encoder
-  uint64_t dist = pic->cs->dist;
+  // Get the bits used by the encoder
   uint64_t fracBits = pic->cs->fracBits;
 #if USE_SEGMENTATION
   // Get the reconstructed image
